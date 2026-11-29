@@ -1,0 +1,117 @@
+/// 24,000 payment transactions in 2025 with status, fraud flag and review outcome.
+table fact_transactions
+	lineageTag: 68fd0e8f-b73c-5751-a653-9d94228c9475
+
+	column txn_id
+		dataType: string
+		lineageTag: d97392ed-1851-57d9-b15a-661788863986
+		summarizeBy: none
+		sourceColumn: txn_id
+
+		annotation SummarizationSetBy = User
+
+	column txn_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 83214d15-eb81-5556-b921-63ff4b8bbcca
+		summarizeBy: none
+		sourceColumn: txn_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_id
+		dataType: string
+		lineageTag: 656265a4-2cc7-5d91-bd8f-6a0766a5df41
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column region_name
+		dataType: string
+		isHidden
+		lineageTag: 9fb245b6-4bd6-5c0a-ad45-a9b0160afe93
+		summarizeBy: none
+		sourceColumn: region_name
+
+		annotation SummarizationSetBy = User
+
+	column channel
+		dataType: string
+		lineageTag: 6f0d177e-5ef1-58b1-83ad-1b5d0235f2f9
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = User
+
+	column payment_method
+		dataType: string
+		lineageTag: 92329b54-8ff4-5502-aace-e2cd2ad94451
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = User
+
+	column merchant_category
+		dataType: string
+		lineageTag: 2ac270f3-47b9-524b-95c6-e144061c3452
+		summarizeBy: none
+		sourceColumn: merchant_category
+
+		annotation SummarizationSetBy = User
+
+	column amount
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 4c535c24-d0ba-594b-868a-90353050165b
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: bc5c934f-c26d-54d9-969d-d448f02a7f17
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	/// 1 = flagged by a fraud rule.
+	column fraud_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: b99762f0-dd83-5506-af9e-28665c2fab69
+		summarizeBy: none
+		sourceColumn: fraud_flag
+
+		annotation SummarizationSetBy = User
+
+	column fraud_reason
+		dataType: string
+		lineageTag: e5dd806c-8108-5459-a6b4-74ddb136d24a
+		summarizeBy: none
+		sourceColumn: fraud_reason
+
+		annotation SummarizationSetBy = User
+
+	/// Outcome of the fraud review for flagged transactions.
+	column review_outcome
+		dataType: string
+		lineageTag: 8fc9ae96-624b-58db-881d-3cf0a0925835
+		summarizeBy: none
+		sourceColumn: review_outcome
+
+		annotation SummarizationSetBy = User
+
+	partition fact_transactions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_transactions.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"txn_id", type text}, {"txn_date", type date}, {"customer_id", type text}, {"region_name", type text}, {"channel", type text}, {"payment_method", type text}, {"merchant_category", type text}, {"amount", type number}, {"status", type text}, {"fraud_flag", Int64.Type}, {"fraud_reason", type text}, {"review_outcome", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

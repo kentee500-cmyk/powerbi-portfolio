@@ -1,0 +1,32 @@
+/// 5 sales regions.
+table dim_region
+	lineageTag: 89ae485b-6b3d-574a-8a98-4260e8ee1a83
+
+	column region_id
+		dataType: string
+		isHidden
+		lineageTag: c4c0e50c-b34d-5148-822d-10fd7f780456
+		summarizeBy: none
+		sourceColumn: region_id
+
+		annotation SummarizationSetBy = User
+
+	column region_name
+		dataType: string
+		lineageTag: ba17264e-87a2-56fa-9362-2dfbfc93d56d
+		summarizeBy: none
+		sourceColumn: region_name
+
+		annotation SummarizationSetBy = User
+
+	partition dim_region = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_region.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"region_id", type text}, {"region_name", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

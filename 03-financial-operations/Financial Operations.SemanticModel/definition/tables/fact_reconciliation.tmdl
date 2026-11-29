@@ -1,0 +1,152 @@
+/// 1,800 reconciliation exceptions: expected vs booked amounts and when they were resolved.
+table fact_reconciliation
+	lineageTag: a020cff0-f3b6-5326-b3e4-159dd25d5463
+
+	column exception_id
+		dataType: string
+		lineageTag: c0f78921-f041-5bf0-bca3-8df0a1e7b659
+		summarizeBy: none
+		sourceColumn: exception_id
+
+		annotation SummarizationSetBy = User
+
+	/// Date the exception was opened (active relationship to dim_date).
+	column opened_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 4a742ebf-8840-5fef-8d3b-cf5ef1c88e48
+		summarizeBy: none
+		sourceColumn: opened_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source_system
+		dataType: string
+		lineageTag: 1bbf9e66-410f-5c40-a993-54d8a962d7c6
+		summarizeBy: none
+		sourceColumn: source_system
+
+		annotation SummarizationSetBy = User
+
+	column exception_type
+		dataType: string
+		lineageTag: 334a4a48-707f-5253-8385-cc5b6a27e009
+		summarizeBy: none
+		sourceColumn: exception_type
+
+		annotation SummarizationSetBy = User
+
+	column owner_team
+		dataType: string
+		lineageTag: 2d299e9c-df68-55dc-8f86-e49d6594c07b
+		summarizeBy: none
+		sourceColumn: owner_team
+
+		annotation SummarizationSetBy = User
+
+	column expected_amount
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: bdd4face-029b-5ddf-b5c5-436fb9fdce2e
+		summarizeBy: none
+		sourceColumn: expected_amount
+
+		annotation SummarizationSetBy = User
+
+	column booked_amount
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: b88db3d2-e52b-595f-97a1-b970e793dc08
+		summarizeBy: none
+		sourceColumn: booked_amount
+
+		annotation SummarizationSetBy = User
+
+	column variance
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 0f8da776-e563-5927-8ad6-ba6040cc42a6
+		summarizeBy: none
+		sourceColumn: variance
+
+		annotation SummarizationSetBy = User
+
+	/// Date resolved. Blank = still open. Inactive relationship to dim_date.
+	column resolved_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: cb173cce-5efe-570d-b3e0-da2b056ac5f4
+		summarizeBy: none
+		sourceColumn: resolved_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column status
+		dataType: string
+		lineageTag: b04ba487-4ee0-5ae8-ac99-1132e6c2dec3
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	/// Age of open exceptions at 31 Dec 2025.
+	column 'Age Bucket'
+		dataType: string
+		lineageTag: 97349b2e-1584-5882-a436-d26e24866207
+		summarizeBy: none
+		sourceColumn: Age Bucket
+		sortByColumn: 'Age Bucket Sort'
+
+		annotation SummarizationSetBy = User
+
+	column 'Age Bucket Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 939533e1-edf3-5c91-b312-5e2b0ad3bb99
+		summarizeBy: none
+		sourceColumn: Age Bucket Sort
+
+		annotation SummarizationSetBy = User
+
+	/// Days from opened to resolved (resolved exceptions only).
+	column 'Days to Resolve' =
+			IF (
+			    fact_reconciliation[status] = "Resolved",
+			    DATEDIFF ( fact_reconciliation[opened_date], fact_reconciliation[resolved_date], DAY ),
+			    BLANK ()
+			)
+		dataType: int64
+		formatString: 0
+		lineageTag: 9fa5e70d-2789-5618-9cea-0e86aeebb373
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	/// Days open at the snapshot date (open exceptions only).
+	column 'Age Days' =
+			IF (
+			    fact_reconciliation[status] = "Open",
+			    DATEDIFF ( fact_reconciliation[opened_date], DATE ( 2025, 12, 31 ), DAY ),
+			    BLANK ()
+			)
+		dataType: int64
+		formatString: 0
+		lineageTag: e1312c56-59aa-56c0-8ba6-9cad332dab8a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition fact_reconciliation = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_reconciliation.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"exception_id", type text}, {"opened_date", type date}, {"source_system", type text}, {"exception_type", type text}, {"owner_team", type text}, {"expected_amount", type number}, {"booked_amount", type number}, {"variance", type number}, {"resolved_date", type date}, {"status", type text}}, "en-US"),
+				    Add0 = Table.AddColumn(Types, "Age Bucket", each if [status] <> "Open" then "Resolved" else let d = Duration.Days(#date(2025, 12, 31) - [opened_date]) in if d <= 7 then "0-7" else if d <= 30 then "8-30" else if d <= 60 then "31-60" else "60+", type text),
+				    Add1 = Table.AddColumn(Add0, "Age Bucket Sort", each if [status] <> "Open" then 9 else let d = Duration.Days(#date(2025, 12, 31) - [opened_date]) in if d <= 7 then 1 else if d <= 30 then 2 else if d <= 60 then 3 else 4, Int64.Type)
+				in
+				    Add1
+
+	annotation PBI_ResultType = Table

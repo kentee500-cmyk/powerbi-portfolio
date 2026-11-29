@@ -1,0 +1,151 @@
+/// All measures of the report, grouped in display folders.
+table _Measures
+	lineageTag: 12f5c2dd-f259-502a-9412-03507f8c5a43
+
+	/// Number of transactions.
+	measure Txns = COUNTROWS ( fact_transactions )
+		formatString: #,0
+		displayFolder: 1 Payments
+		lineageTag: 9341485d-e32e-51d6-a30a-22fa0a733cbc
+
+	/// Value of transactions.
+	measure 'Txn Value' = SUM ( fact_transactions[amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Payments
+		lineageTag: cd7055f7-4648-5d58-a2de-dcaa10701999
+
+	/// Share of transactions that failed.
+	measure 'Failure Rate' = DIVIDE ( CALCULATE ( [Txns], fact_transactions[status] = "Failed" ), [Txns] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Payments
+		lineageTag: 75d9496a-3641-52e0-b5d5-67f10949e74e
+
+	/// Share of transactions refunded.
+	measure 'Refund Rate' = DIVIDE ( CALCULATE ( [Txns], fact_transactions[status] = "Refunded" ), [Txns] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Payments
+		lineageTag: 7da01ebe-69e8-5f3c-aaa0-d2ff007fc855
+
+	/// Share of transactions charged back.
+	measure 'Chargeback Rate' = DIVIDE ( CALCULATE ( [Txns], fact_transactions[status] = "Chargeback" ), [Txns] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Payments
+		lineageTag: e5cc131e-48b1-5e15-84a3-edf783d7ffbf
+
+	/// Refund rate in the previous month.
+	measure 'Refund Rate Prior Month' = CALCULATE ( [Refund Rate], DATEADD ( dim_date[date], -1, MONTH ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Payments
+		lineageTag: a9a12fda-529e-5605-9235-a68c814fc9b0
+
+	/// Change in refund rate vs the previous month.
+	measure 'Refund Rate MoM Change' = [Refund Rate] - [Refund Rate Prior Month]
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 1 Payments
+		lineageTag: f647c375-8098-5f2d-ad02-27a1f0323173
+
+	/// Reconciliation exceptions.
+	measure Exceptions = COUNTROWS ( fact_reconciliation )
+		formatString: #,0
+		displayFolder: 2 Reconciliation
+		lineageTag: cde1eccc-1d58-52cb-bffe-dde588d8c6ba
+
+	/// Exceptions still open.
+	measure 'Open Exceptions' = CALCULATE ( [Exceptions], fact_reconciliation[status] = "Open" )
+		formatString: #,0
+		displayFolder: 2 Reconciliation
+		lineageTag: aef0a183-120b-5a29-ac66-6bb52f5e57ca
+
+	/// Total size of open differences, ignoring sign.
+	measure 'Open Variance (Absolute)' =
+			SUMX (
+			    FILTER ( fact_reconciliation, fact_reconciliation[status] = "Open" ),
+			    ABS ( fact_reconciliation[variance] )
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Reconciliation
+		lineageTag: 6f435ba0-78f6-5186-82a9-fd2d042d1a8b
+
+	/// Net of open differences (negative = booked less than expected).
+	measure 'Net Open Variance' = CALCULATE ( SUM ( fact_reconciliation[variance] ), fact_reconciliation[status] = "Open" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Reconciliation
+		lineageTag: 064d4252-84d3-5dfd-bbf6-dce1543f3e5f
+
+	/// Share of exceptions resolved.
+	measure 'Resolution Rate' = DIVIDE ( CALCULATE ( [Exceptions], fact_reconciliation[status] = "Resolved" ), [Exceptions] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Reconciliation
+		lineageTag: 21c3ecc4-4562-58be-9195-0fab45776e7e
+
+	/// Median days to resolve an exception.
+	measure 'Median Days to Resolve' = MEDIAN ( fact_reconciliation[Days to Resolve] )
+		formatString: 0.0
+		displayFolder: 2 Reconciliation
+		lineageTag: dab9df90-22ec-52ff-b2f5-746e1cee81dc
+
+	/// Exceptions counted on the date they were resolved (uses the inactive relationship).
+	measure 'Resolved by Resolution Date' = CALCULATE ( [Exceptions], fact_reconciliation[status] = "Resolved", USERELATIONSHIP ( fact_reconciliation[resolved_date], dim_date[date] ) )
+		formatString: #,0
+		displayFolder: 2 Reconciliation
+		lineageTag: 1aa9d4a9-a361-5784-921e-0499701ae61d
+
+	/// Transactions flagged by a fraud rule.
+	measure 'Flagged Txns' = CALCULATE ( [Txns], fact_transactions[fraud_flag] = 1 )
+		formatString: #,0
+		displayFolder: 3 Fraud
+		lineageTag: dfe3483f-b85f-5112-bab7-68cc336d48a4
+
+	/// Share of transactions flagged.
+	measure 'Flag Rate' = DIVIDE ( [Flagged Txns], [Txns] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Fraud
+		lineageTag: abd0f006-2330-5c36-b4a4-fd7e14b049eb
+
+	/// Flags that have been reviewed.
+	measure 'Reviewed Flags' =
+			CALCULATE (
+			    [Txns],
+			    fact_transactions[fraud_flag] = 1,
+			    fact_transactions[review_outcome] <> "Pending review"
+			)
+		formatString: #,0
+		displayFolder: 3 Fraud
+		lineageTag: 7999d686-6181-548d-bb29-1ef19929e901
+
+	/// Flags confirmed as fraud.
+	measure 'Confirmed Fraud' = CALCULATE ( [Txns], fact_transactions[review_outcome] = "Confirmed fraud" )
+		formatString: #,0
+		displayFolder: 3 Fraud
+		lineageTag: 8076785f-0075-53d4-8445-547e8c86d8a7
+
+	/// Confirmed fraud as a share of reviewed flags.
+	measure 'Flag Precision' = DIVIDE ( [Confirmed Fraud], [Reviewed Flags] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Fraud
+		lineageTag: c4286d47-b569-5c17-a19c-7fc86f0da90f
+
+	/// Flags waiting for review.
+	measure 'Pending Review' = CALCULATE ( [Txns], fact_transactions[review_outcome] = "Pending review" )
+		formatString: #,0
+		displayFolder: 3 Fraud
+		lineageTag: b41bc91f-994a-59c5-b57d-f9a274043588
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: d76c89f7-ac0d-5cca-ae35-4a55c9719550
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

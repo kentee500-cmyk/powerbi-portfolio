@@ -1,0 +1,16 @@
+relationship 2eadc99a-19ca-5a91-8bb9-531eaec72d4e
+	fromColumn: fact_transactions.txn_date
+	toColumn: dim_date.date
+
+relationship b884cdef-92c2-56e5-b715-dd55291ad09a
+	fromColumn: fact_transactions.region_name
+	toColumn: dim_region.region_name
+
+relationship 8a7bbbbd-a34e-5616-9ab7-6f05f2ffea27
+	fromColumn: fact_reconciliation.opened_date
+	toColumn: dim_date.date
+
+relationship 9f2e348a-ecd7-5f62-abe9-8121b65ddc15
+	isActive: false
+	fromColumn: fact_reconciliation.resolved_date
+	toColumn: dim_date.date
