@@ -1,0 +1,75 @@
+/// 380 functional (service) accounts with owner, expiry and status at year end.
+table fact_functional_ids
+	lineageTag: 0ef88c61-36e4-52f0-9082-69cbb33ba5df
+
+	column functional_id
+		dataType: string
+		lineageTag: 9dc59cc4-288f-51c2-b9f9-f44195f3378b
+		summarizeBy: none
+		sourceColumn: functional_id
+
+		annotation SummarizationSetBy = User
+
+	column dept_id
+		dataType: string
+		isHidden
+		lineageTag: c5f11912-9ac3-5bcf-bff7-4dd51ce2ef6d
+		summarizeBy: none
+		sourceColumn: dept_id
+
+		annotation SummarizationSetBy = User
+
+	column owner_assigned
+		dataType: string
+		lineageTag: c50beda2-ba9c-5901-ac87-0be8f7993e27
+		summarizeBy: none
+		sourceColumn: owner_assigned
+
+		annotation SummarizationSetBy = User
+
+	column created_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 5d7369da-0767-55fa-913e-933a10654a5e
+		summarizeBy: none
+		sourceColumn: created_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column expiry_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 06c51fe5-98cc-5d51-b1c0-df0f2d2dbd5f
+		summarizeBy: none
+		sourceColumn: expiry_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column status
+		dataType: string
+		lineageTag: f3f475ea-3a9c-54f4-8032-285e7168074b
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column last_review_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 85821a6a-652b-5c76-a81e-0cb73c35ca0e
+		summarizeBy: none
+		sourceColumn: last_review_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fact_functional_ids = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_functional_ids.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"functional_id", type text}, {"dept_id", type text}, {"owner_assigned", type text}, {"created_date", type date}, {"expiry_date", type date}, {"status", type text}, {"last_review_date", type date}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

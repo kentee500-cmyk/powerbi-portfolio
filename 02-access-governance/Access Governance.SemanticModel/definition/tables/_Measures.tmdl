@@ -1,0 +1,192 @@
+/// All measures of the report, grouped in display folders.
+table _Measures
+	lineageTag: 66776735-28ac-541d-83c5-dba5aecc0a50
+
+	/// Leavers in the period.
+	measure Terminations = COUNTROWS ( fact_terminations )
+		formatString: #,0
+		displayFolder: 1 Terminations
+		lineageTag: 66da9357-02bc-5462-a3b0-e9a1c8577df2
+
+	/// Leavers whose access has been removed.
+	measure 'Access Removed' =
+			CALCULATE (
+			    [Terminations],
+			    FILTER ( fact_terminations, NOT ISBLANK ( fact_terminations[access_removed_date] ) )
+			)
+		formatString: #,0
+		displayFolder: 1 Terminations
+		lineageTag: 7c8f0068-c1fc-5356-8c16-c9d676142970
+
+	/// Leavers who still have access.
+	measure 'Open Terminations' = [Terminations] - [Access Removed]
+		formatString: #,0
+		displayFolder: 1 Terminations
+		lineageTag: c19b93cf-c2fe-50dc-9bb6-b9d0024def74
+
+	/// Open leavers who had privileged access.
+	measure 'Open Privileged' = CALCULATE ( [Open Terminations], fact_terminations[privileged_access] = "Y" )
+		formatString: #,0
+		displayFolder: 1 Terminations
+		lineageTag: 9de5d416-9943-5566-889d-1ff96121cd7a
+
+	/// Median days from termination to access removal (removed items only).
+	measure 'Median Days to Remove' = MEDIAN ( fact_terminations[days_to_remove] )
+		formatString: 0.0
+		displayFolder: 1 Terminations
+		lineageTag: f636cc10-3f99-5cb8-b5c1-73438b1b9bcd
+
+	/// Share of all leavers whose access was removed within 30 days.
+	measure '% Removed Within 30 Days' =
+			DIVIDE (
+			    CALCULATE (
+			        [Terminations],
+			        FILTER (
+			            fact_terminations,
+			            NOT ISBLANK ( fact_terminations[days_to_remove] )
+			                && fact_terminations[days_to_remove] <= 30
+			        )
+			    ),
+			    [Terminations]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Terminations
+		lineageTag: ae5bd08d-636b-5335-bea0-3778bfbc9d06
+
+	/// Removals counted on the date access was removed (uses the inactive relationship).
+	measure 'Removed by Removal Date' = CALCULATE ( [Access Removed], USERELATIONSHIP ( fact_terminations[access_removed_date], dim_date[date] ) )
+		formatString: #,0
+		displayFolder: 1 Terminations
+		lineageTag: 00bce4e4-3e6a-5312-88d0-03e4e324cb06
+
+	/// Access items to review.
+	measure 'Items Total' = SUM ( fact_access_reviews[items_total] )
+		formatString: #,0
+		displayFolder: 2 Access Reviews
+		lineageTag: 705f2fd8-3f8e-5b44-9db8-f61e7f28b0fb
+
+	/// Items certified or revoked.
+	measure 'Items Completed' = SUM ( fact_access_reviews[items_certified] ) + SUM ( fact_access_reviews[items_revoked] )
+		formatString: #,0
+		displayFolder: 2 Access Reviews
+		lineageTag: 5f0834c1-27b1-54da-a1ba-3508258842fd
+
+	/// Completed items as a share of items to review.
+	measure 'Completion %' = DIVIDE ( [Items Completed], [Items Total] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Access Reviews
+		lineageTag: ac63e938-0b7d-581c-b7db-4bf3dfc81d38
+
+	/// Revoked items as a share of completed items.
+	measure 'Revocation Rate' = DIVIDE ( SUM ( fact_access_reviews[items_revoked] ), [Items Completed] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Access Reviews
+		lineageTag: 4020e40e-8cdd-57d1-9d25-c6f65fccfc0d
+
+	/// Reviews that have been completed.
+	measure 'Reviews With Completion Date' =
+			COUNTROWS (
+			    FILTER ( fact_access_reviews, NOT ISBLANK ( fact_access_reviews[completed_date] ) )
+			)
+		formatString: #,0
+		displayFolder: 2 Access Reviews
+		lineageTag: 74810b35-d896-58c2-817f-82accd7dd4bd
+
+	/// Reviews completed on or before the due date.
+	measure 'Reviews On Time' =
+			COUNTROWS (
+			    FILTER (
+			        fact_access_reviews,
+			        NOT ISBLANK ( fact_access_reviews[completed_date] )
+			            && fact_access_reviews[completed_date] <= fact_access_reviews[due_date]
+			    )
+			)
+		formatString: #,0
+		displayFolder: 2 Access Reviews
+		lineageTag: ad56b72d-f734-50ec-bb1b-5504221e7e26
+
+	/// Completed reviews finished by the due date.
+	measure 'On-Time %' = DIVIDE ( [Reviews On Time], [Reviews With Completion Date] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Access Reviews
+		lineageTag: b11c7469-2841-5f64-96da-3ba53ade6ee9
+
+	/// Bar colour by application tier.
+	measure 'Tier Color' = SWITCH ( SELECTEDVALUE ( fact_access_reviews[app_tier] ), "Critical", "#C4314B", "High", "#E8A33D", "#2B63B8" )
+		displayFolder: 2 Access Reviews
+		lineageTag: 1cf4c801-7590-55df-b6ea-6796a0905a57
+
+	/// Functional IDs expired at year end.
+	measure 'Expired IDs' = CALCULATE ( COUNTROWS ( fact_functional_ids ), fact_functional_ids[status] = "Expired" )
+		formatString: #,0
+		displayFolder: 3 Functional IDs
+		lineageTag: 6b068fdc-ab7a-5d0c-ad4f-a01b5a5f32d8
+
+	/// Expired functional IDs that have no owner.
+	measure 'Expired Without Owner %' =
+			DIVIDE (
+			    CALCULATE (
+			        COUNTROWS ( fact_functional_ids ),
+			        fact_functional_ids[status] = "Expired",
+			        fact_functional_ids[owner_assigned] = "N"
+			    ),
+			    [Expired IDs]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Functional IDs
+		lineageTag: 2c6b2300-5473-5905-bcbc-571c6814e55e
+
+	/// Expired IDs not yet renewed or retired, at the end of the last month in context.
+	measure 'Expired Backlog' =
+			VAR LastMonth = MAX ( fact_functional_id_monthly[month_start] )
+			RETURN
+			    CALCULATE (
+			        SUM ( fact_functional_id_monthly[expired_backlog_end] ),
+			        fact_functional_id_monthly[month_start] = LastMonth
+			    )
+		formatString: #,0
+		displayFolder: 3 Functional IDs
+		lineageTag: 75de6668-a9c5-5595-9bdb-06ffe0f09ef6
+
+	/// Successful and failed sign-ins.
+	measure Logins = SUM ( fact_auth_daily[logins] )
+		formatString: #,0
+		displayFolder: 4 Authentication
+		lineageTag: a8933346-50d0-5692-8422-cd80186c52e4
+
+	/// Share of logins with a password and no second factor.
+	measure 'Password-Only Share' = DIVIDE ( CALCULATE ( [Logins], fact_auth_daily[auth_method] = "Password only" ), [Logins] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4 Authentication
+		lineageTag: 6174f56a-9412-54bb-9700-cde48fb1af49
+
+	/// Failed logins as a share of logins.
+	measure 'Failed Login Rate' = DIVIDE ( SUM ( fact_auth_daily[failed_logins] ), [Logins] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4 Authentication
+		lineageTag: 6d5bfbad-ec35-5b7c-817e-312ab48c5c87
+
+	/// Sign-in attempts blocked by security controls.
+	measure 'Blocked Attempts' = SUM ( fact_auth_daily[blocked_attempts] )
+		formatString: #,0
+		displayFolder: 4 Authentication
+		lineageTag: 041eed7a-8b36-5748-bf7a-ea2c2c356ab5
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 7a6e6028-86aa-5345-a55f-278ffd28ee25
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

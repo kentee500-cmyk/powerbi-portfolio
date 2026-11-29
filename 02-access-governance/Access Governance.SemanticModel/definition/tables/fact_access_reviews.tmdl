@@ -1,0 +1,101 @@
+/// One row per access review (application × reviewer department × quarterly campaign).
+table fact_access_reviews
+	lineageTag: a1acc080-1e5a-5667-9258-e73f98216733
+
+	column review_id
+		dataType: string
+		lineageTag: eabad206-3abe-53d9-9518-6f6cc01ca594
+		summarizeBy: none
+		sourceColumn: review_id
+
+		annotation SummarizationSetBy = User
+
+	column campaign
+		dataType: string
+		lineageTag: 43c274d5-f899-5b63-847f-5bbd6e610852
+		summarizeBy: none
+		sourceColumn: campaign
+
+		annotation SummarizationSetBy = User
+
+	column app_name
+		dataType: string
+		lineageTag: 0be45e65-1e91-5ded-ba7c-03d614a3a92d
+		summarizeBy: none
+		sourceColumn: app_name
+
+		annotation SummarizationSetBy = User
+
+	column app_tier
+		dataType: string
+		lineageTag: 9876b56f-5004-51ba-8f95-4e34149fd21a
+		summarizeBy: none
+		sourceColumn: app_tier
+
+		annotation SummarizationSetBy = User
+
+	column reviewer_dept_id
+		dataType: string
+		isHidden
+		lineageTag: e31b1715-e902-51da-acce-d749c827aacb
+		summarizeBy: none
+		sourceColumn: reviewer_dept_id
+
+		annotation SummarizationSetBy = User
+
+	column items_total
+		dataType: int64
+		formatString: 0
+		lineageTag: 307bbc3e-497b-56a8-8555-c34bf04e73ef
+		summarizeBy: none
+		sourceColumn: items_total
+
+		annotation SummarizationSetBy = User
+
+	column items_certified
+		dataType: int64
+		formatString: 0
+		lineageTag: b98ecc19-c768-51f7-9173-9c6ed6291718
+		summarizeBy: none
+		sourceColumn: items_certified
+
+		annotation SummarizationSetBy = User
+
+	column items_revoked
+		dataType: int64
+		formatString: 0
+		lineageTag: f9a60500-a013-5329-88f5-64150140623c
+		summarizeBy: none
+		sourceColumn: items_revoked
+
+		annotation SummarizationSetBy = User
+
+	column due_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d29abe88-2207-519c-ade0-2a7bffd091f3
+		summarizeBy: none
+		sourceColumn: due_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column completed_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 6b9713f3-ac31-5b50-91bc-e2dc4516ee6c
+		summarizeBy: none
+		sourceColumn: completed_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fact_access_reviews = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_access_reviews.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"review_id", type text}, {"campaign", type text}, {"app_name", type text}, {"app_tier", type text}, {"reviewer_dept_id", type text}, {"items_total", Int64.Type}, {"items_certified", Int64.Type}, {"items_revoked", Int64.Type}, {"due_date", type date}, {"completed_date", type date}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

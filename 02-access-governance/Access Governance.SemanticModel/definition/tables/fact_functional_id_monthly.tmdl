@@ -1,0 +1,51 @@
+/// Monthly expired functional-ID backlog.
+table fact_functional_id_monthly
+	lineageTag: 9e883809-5d63-50c6-8757-f9398bd901bb
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: d24cfe85-508b-5b4a-8bb5-bd67a4537e94
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column newly_expired
+		dataType: int64
+		formatString: 0
+		lineageTag: 0786d91b-3027-5832-83ae-fb0ca267f0ad
+		summarizeBy: none
+		sourceColumn: newly_expired
+
+		annotation SummarizationSetBy = User
+
+	column renewed_or_retired
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a9deb8c-8a3b-565d-a4e5-f774cbc625a0
+		summarizeBy: none
+		sourceColumn: renewed_or_retired
+
+		annotation SummarizationSetBy = User
+
+	column expired_backlog_end
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c5eae51-cf91-51fc-91df-8a8909e64bac
+		summarizeBy: none
+		sourceColumn: expired_backlog_end
+
+		annotation SummarizationSetBy = User
+
+	partition fact_functional_id_monthly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_functional_id_monthly.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"month_start", type date}, {"newly_expired", Int64.Type}, {"renewed_or_retired", Int64.Type}, {"expired_backlog_end", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

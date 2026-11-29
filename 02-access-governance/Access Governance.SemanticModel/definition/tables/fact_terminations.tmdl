@@ -1,0 +1,153 @@
+/// One row per leaver in 2025: termination date, date access was removed (blank = still open).
+table fact_terminations
+	lineageTag: a3f56f26-019b-594b-b17e-b01cb4e89bf3
+
+	column term_id
+		dataType: string
+		lineageTag: d415bfa7-872a-5eee-a491-325446b003fd
+		summarizeBy: none
+		sourceColumn: term_id
+
+		annotation SummarizationSetBy = User
+
+	/// Employee ID (no names are kept).
+	column user_id
+		dataType: string
+		lineageTag: 57369cb7-53c8-5508-9260-08d0d3beced6
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = User
+
+	column dept_id
+		dataType: string
+		isHidden
+		lineageTag: 949883b8-d028-5b06-b4a1-2bc5060ea5e0
+		summarizeBy: none
+		sourceColumn: dept_id
+
+		annotation SummarizationSetBy = User
+
+	column employment_type
+		dataType: string
+		lineageTag: 8f7c497d-b8db-5f01-846f-6fc4fff2d965
+		summarizeBy: none
+		sourceColumn: employment_type
+
+		annotation SummarizationSetBy = User
+
+	/// Termination date (active relationship to dim_date).
+	column term_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 0b8af97a-ffaa-5664-81e9-558dbf5866d1
+		summarizeBy: none
+		sourceColumn: term_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Date access was removed. Blank = still open. Inactive relationship to dim_date.
+	column access_removed_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: af2d0435-fdc4-5033-8196-61fb4ed741cd
+		summarizeBy: none
+		sourceColumn: access_removed_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_to_remove
+		dataType: double
+		formatString: 0
+		lineageTag: 2d2ad858-5066-5ce4-923e-30102d9bc7f5
+		summarizeBy: none
+		sourceColumn: days_to_remove
+
+		annotation SummarizationSetBy = User
+
+	column privileged_access
+		dataType: string
+		lineageTag: 50e2dbbe-e962-54de-b241-840472f4865f
+		summarizeBy: none
+		sourceColumn: privileged_access
+
+		annotation SummarizationSetBy = User
+
+	column systems_remaining
+		dataType: int64
+		formatString: 0
+		lineageTag: a87f21e5-4615-52b9-84e1-a60457c2475f
+		summarizeBy: none
+		sourceColumn: systems_remaining
+
+		annotation SummarizationSetBy = User
+
+	/// Age of open items at the snapshot date (31 Dec 2025).
+	column 'Open Age Bucket'
+		dataType: string
+		lineageTag: 1b0483b1-35c4-5945-b03f-fed451992bdc
+		summarizeBy: none
+		sourceColumn: Open Age Bucket
+		sortByColumn: 'Open Age Sort'
+
+		annotation SummarizationSetBy = User
+
+	column 'Open Age Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8ae3b997-8fde-52b7-a00e-f2b3187694a1
+		summarizeBy: none
+		sourceColumn: Open Age Sort
+
+		annotation SummarizationSetBy = User
+
+	/// How long access took to remove; open items are 'Still open'.
+	column 'Remediation Bucket'
+		dataType: string
+		lineageTag: e761eaa0-fc7b-5ce9-bd51-ee35f3635c64
+		summarizeBy: none
+		sourceColumn: Remediation Bucket
+		sortByColumn: 'Remediation Sort'
+
+		annotation SummarizationSetBy = User
+
+	column 'Remediation Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 852bc96e-b96c-5ac7-9323-25b259b2d6bc
+		summarizeBy: none
+		sourceColumn: Remediation Sort
+
+		annotation SummarizationSetBy = User
+
+	/// Days since termination for leavers whose access is still open, at 31 Dec 2025.
+	column 'Days Open at Snapshot' =
+			IF (
+			    ISBLANK ( fact_terminations[access_removed_date] ),
+			    DATEDIFF ( fact_terminations[term_date], DATE ( 2025, 12, 31 ), DAY ),
+			    BLANK ()
+			)
+		dataType: int64
+		formatString: 0
+		lineageTag: bafc9840-440f-566d-9351-00bbf29c25b1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition fact_terminations = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_terminations.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"term_id", type text}, {"user_id", type text}, {"dept_id", type text}, {"employment_type", type text}, {"term_date", type date}, {"access_removed_date", type date}, {"days_to_remove", type number}, {"privileged_access", type text}, {"systems_remaining", Int64.Type}}, "en-US"),
+				    Add0 = Table.AddColumn(Types, "Open Age Bucket", each if [access_removed_date] <> null then "Closed" else let d = Duration.Days(#date(2025, 12, 31) - [term_date]) in if d <= 30 then "0-30" else if d <= 60 then "31-60" else if d <= 90 then "61-90" else "90+", type text),
+				    Add1 = Table.AddColumn(Add0, "Open Age Sort", each if [access_removed_date] <> null then 9 else let d = Duration.Days(#date(2025, 12, 31) - [term_date]) in if d <= 30 then 1 else if d <= 60 then 2 else if d <= 90 then 3 else 4, Int64.Type),
+				    Add2 = Table.AddColumn(Add1, "Remediation Bucket", each if [days_to_remove] = null then "Still open" else if [days_to_remove] <= 30 then "0-30 days" else if [days_to_remove] <= 60 then "31-60 days" else if [days_to_remove] <= 90 then "61-90 days" else "90+ days", type text),
+				    Add3 = Table.AddColumn(Add2, "Remediation Sort", each if [days_to_remove] = null then 5 else if [days_to_remove] <= 30 then 1 else if [days_to_remove] <= 60 then 2 else if [days_to_remove] <= 90 then 3 else 4, Int64.Type)
+				in
+				    Add3
+
+	annotation PBI_ResultType = Table

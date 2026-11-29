@@ -1,0 +1,91 @@
+/// Calendar 2024–2025, one row per day. Marked as the date table.
+table dim_date
+	lineageTag: 71dd7432-8956-59fe-890e-bbc053c18e0a
+	dataCategory: Time
+
+	/// Calendar day. Key of the date table.
+	column date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: a7013920-6282-56af-b376-779d9efd4989
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: f82fd258-5988-5845-912c-91f761be48d1
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column quarter
+		dataType: string
+		lineageTag: 8c190337-13f3-5fb1-844b-f82105060a30
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = User
+
+	column month_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e3b4f309-bcb6-5aae-abd1-e5b321ab4ba6
+		summarizeBy: none
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = User
+
+	/// Short month name, sorted by month number.
+	column month_name
+		dataType: string
+		lineageTag: 14f26be6-59c8-5915-8dd8-548acfd6a8af
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_num
+
+		annotation SummarizationSetBy = User
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 9fee330e-1a55-5fda-ac2f-ce070ec2e7ed
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column week_day
+		dataType: string
+		lineageTag: b38124ad-f1c6-550f-919a-6d62a9870104
+		summarizeBy: none
+		sourceColumn: week_day
+
+		annotation SummarizationSetBy = User
+
+	/// 1 on Saturday and Sunday.
+	column is_weekend
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ac17784-289d-59c4-8e8d-dc3aee07dacd
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = User
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_date.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"date", type date}, {"year", Int64.Type}, {"quarter", type text}, {"month_num", Int64.Type}, {"month_name", type text}, {"month_start", type date}, {"week_day", type text}, {"is_weekend", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,32 @@
+relationship f70dcd6e-746c-52fe-a308-937c0d64360d
+	fromColumn: fact_terminations.term_date
+	toColumn: dim_date.date
+
+relationship 8a5d1c97-bfda-5179-8dec-e66c5cc21c9d
+	isActive: false
+	fromColumn: fact_terminations.access_removed_date
+	toColumn: dim_date.date
+
+relationship 5d6398a2-09ee-5fa8-ab61-a8fef2ef52fa
+	fromColumn: fact_terminations.dept_id
+	toColumn: dim_department.dept_id
+
+relationship 800bdfd2-2167-5f05-a682-679153f05a10
+	fromColumn: fact_access_reviews.reviewer_dept_id
+	toColumn: dim_department.dept_id
+
+relationship ca923825-b048-5143-8367-21cd2ed07613
+	fromColumn: fact_functional_ids.dept_id
+	toColumn: dim_department.dept_id
+
+relationship 6ae20ac7-d1ba-5151-8012-80fb72668b17
+	fromColumn: fact_access_reviews.due_date
+	toColumn: dim_date.date
+
+relationship 44d12655-e4f4-5f1e-a441-87102a8f5e04
+	fromColumn: fact_auth_daily.date
+	toColumn: dim_date.date
+
+relationship 58d7d421-1680-52f3-b90b-20aa7f09bce3
+	fromColumn: fact_functional_id_monthly.month_start
+	toColumn: dim_date.date

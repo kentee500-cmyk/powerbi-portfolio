@@ -1,0 +1,32 @@
+/// 12 departments.
+table dim_department
+	lineageTag: 9ede7f67-ba54-5fd8-b038-fbc1baa90f3e
+
+	column dept_id
+		dataType: string
+		isHidden
+		lineageTag: fcb408d2-346e-50f0-ac29-1381d6aa3d19
+		summarizeBy: none
+		sourceColumn: dept_id
+
+		annotation SummarizationSetBy = User
+
+	column dept_name
+		dataType: string
+		lineageTag: be262063-4c6b-50cc-93bf-6d7c728228ea
+		summarizeBy: none
+		sourceColumn: dept_name
+
+		annotation SummarizationSetBy = User
+
+	partition dim_department = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_department.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"dept_id", type text}, {"dept_name", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

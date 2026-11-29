@@ -1,0 +1,59 @@
+/// Daily logins, failed logins and blocked attempts by authentication method.
+table fact_auth_daily
+	lineageTag: bd45968a-5ab2-5e85-9376-8cd2a40714a0
+
+	column date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 52076e0a-1178-5c11-880a-aaa66905fbcd
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column auth_method
+		dataType: string
+		lineageTag: 469bca6a-cea8-5bf0-8c2c-81fcc5ec02c7
+		summarizeBy: none
+		sourceColumn: auth_method
+
+		annotation SummarizationSetBy = User
+
+	column logins
+		dataType: int64
+		formatString: 0
+		lineageTag: a87fce80-8cc1-5721-b299-258185e3174c
+		summarizeBy: none
+		sourceColumn: logins
+
+		annotation SummarizationSetBy = User
+
+	column failed_logins
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f91b2f5-e10e-5c9c-ad49-ee9af3091286
+		summarizeBy: none
+		sourceColumn: failed_logins
+
+		annotation SummarizationSetBy = User
+
+	column blocked_attempts
+		dataType: int64
+		formatString: 0
+		lineageTag: 4280a8eb-9eed-5a6d-b084-9450a6e89abf
+		summarizeBy: none
+		sourceColumn: blocked_attempts
+
+		annotation SummarizationSetBy = User
+
+	partition fact_auth_daily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_auth_daily.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"date", type date}, {"auth_method", type text}, {"logins", Int64.Type}, {"failed_logins", Int64.Type}, {"blocked_attempts", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
