@@ -1,0 +1,71 @@
+/// 12 monthly releases in 2025.
+table dim_release
+	lineageTag: 65f7fc1b-7a4a-551f-b729-429d3a6d749f
+
+	column release_id
+		dataType: string
+		lineageTag: 801498d8-6633-5609-a8ac-c855683bd2d0
+		summarizeBy: none
+		sourceColumn: release_id
+
+		annotation SummarizationSetBy = User
+
+	column release_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 9e98515d-174b-588d-a3cb-df3789baf7fd
+		summarizeBy: none
+		sourceColumn: release_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Release version, kept as text so 25.10 is not read as 25.1.
+	column version
+		dataType: string
+		lineageTag: d26de782-29f0-50ce-a5b8-f3224143c862
+		summarizeBy: none
+		sourceColumn: version
+
+		annotation SummarizationSetBy = User
+
+	column test_cycle_start
+		dataType: string
+		lineageTag: 1aa42f83-8fe1-514e-baa9-d9730d5fb4f0
+		summarizeBy: none
+		sourceColumn: test_cycle_start
+
+		annotation SummarizationSetBy = User
+
+	/// Short release name (month of release).
+	column Release
+		dataType: string
+		lineageTag: a508adf9-982b-542f-9891-c7a6a795fdbe
+		summarizeBy: none
+		sourceColumn: Release
+		sortByColumn: 'Release Sort'
+
+		annotation SummarizationSetBy = User
+
+	column 'Release Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4ce6f25c-9ff5-553b-9fa5-b53189959b50
+		summarizeBy: none
+		sourceColumn: Release Sort
+
+		annotation SummarizationSetBy = User
+
+	partition dim_release = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_release.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"release_id", type text}, {"release_date", type date}, {"version", type text}, {"test_cycle_start", type text}}, "en-US"),
+				    Add0 = Table.AddColumn(Types, "Release", each Date.ToText([release_date], "MMM", "en-US") & " (" & [version] & ")", type text),
+				    Add1 = Table.AddColumn(Add0, "Release Sort", each Date.Month([release_date]), Int64.Type)
+				in
+				    Add1
+
+	annotation PBI_ResultType = Table

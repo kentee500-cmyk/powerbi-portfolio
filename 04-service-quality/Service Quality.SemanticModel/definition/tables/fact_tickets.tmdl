@@ -1,0 +1,153 @@
+/// 6,000 support tickets in 2025 with SLA target, resolution time and satisfaction.
+table fact_tickets
+	lineageTag: fcbf332a-4dfa-5330-b4b8-0f25de12d6a1
+
+	column ticket_id
+		dataType: string
+		lineageTag: 4ec2d771-634d-5c92-b7c9-dbfec603bce9
+		summarizeBy: none
+		sourceColumn: ticket_id
+
+		annotation SummarizationSetBy = User
+
+	column created_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 99bf0a6b-8290-500b-8d5f-43afb1347b2c
+		summarizeBy: none
+		sourceColumn: created_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column root_cause
+		dataType: string
+		lineageTag: 54c8414c-4543-5bfb-8a52-b29081d25935
+		summarizeBy: none
+		sourceColumn: root_cause
+
+		annotation SummarizationSetBy = User
+
+	column product_area
+		dataType: string
+		isHidden
+		lineageTag: da6e7d07-7a4e-57a2-ac25-60c0377dd769
+		summarizeBy: none
+		sourceColumn: product_area
+
+		annotation SummarizationSetBy = User
+
+	column category
+		dataType: string
+		lineageTag: 28dc55fc-a28c-59af-a621-7e0bafd63048
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	column severity
+		dataType: string
+		lineageTag: 053aed5f-3da1-53ff-bf81-2689a358edf8
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = User
+
+	column channel
+		dataType: string
+		lineageTag: e8d0d79d-7595-5a33-a992-9cd183c6d309
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = User
+
+	column sla_target_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: ce6239a7-3526-5f9f-98de-abb4638162ef
+		summarizeBy: none
+		sourceColumn: sla_target_hours
+
+		annotation SummarizationSetBy = User
+
+	column first_response_hours
+		dataType: double
+		formatString: 0.0
+		lineageTag: 95b3152a-b48d-545c-af08-ecd5bc15be51
+		summarizeBy: none
+		sourceColumn: first_response_hours
+
+		annotation SummarizationSetBy = User
+
+	column resolution_hours
+		dataType: double
+		formatString: 0.0
+		lineageTag: e693dd12-02c6-57c3-90d2-7ac9440e42b3
+		summarizeBy: none
+		sourceColumn: resolution_hours
+
+		annotation SummarizationSetBy = User
+
+	column resolved_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 778c3b42-31b5-5a46-baa6-675111e37bd6
+		summarizeBy: none
+		sourceColumn: resolved_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column reopened
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b3b3b0a-a4f0-5e09-a809-37d079770816
+		summarizeBy: none
+		sourceColumn: reopened
+
+		annotation SummarizationSetBy = User
+
+	/// Customer satisfaction 1–5 (blank when the customer did not answer).
+	column csat
+		dataType: double
+		formatString: 0.0
+		lineageTag: ce409a10-16d0-5711-9d78-b84b2850cbb7
+		summarizeBy: none
+		sourceColumn: csat
+
+		annotation SummarizationSetBy = User
+
+	/// Most recent release on or before the ticket date.
+	column 'Latest Release Date' =
+			VAR _created = fact_tickets[created_date]
+			RETURN
+			    MAXX (
+			        FILTER ( dim_release, dim_release[release_date] <= _created ),
+			        dim_release[release_date]
+			    )
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 7bbaa0f3-6113-5451-ae0f-b99631d9b587
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	/// Days between the latest release and the ticket.
+	column 'Days Since Release' =
+			DATEDIFF ( fact_tickets[Latest Release Date], fact_tickets[created_date], DAY )
+		dataType: int64
+		formatString: 0
+		lineageTag: c5d281b1-b88b-54b8-8eac-2d1832fa3a8c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition fact_tickets = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_tickets.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"ticket_id", type text}, {"created_date", type date}, {"root_cause", type text}, {"product_area", type text}, {"category", type text}, {"severity", type text}, {"channel", type text}, {"sla_target_hours", Int64.Type}, {"first_response_hours", type number}, {"resolution_hours", type number}, {"resolved_date", type date}, {"reopened", Int64.Type}, {"csat", type number}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

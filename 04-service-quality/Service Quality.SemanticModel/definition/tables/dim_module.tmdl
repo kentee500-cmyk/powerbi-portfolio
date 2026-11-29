@@ -1,0 +1,31 @@
+/// 6 product modules.
+table dim_module
+	lineageTag: ba62b896-9b0b-5891-b2e2-842f1ab7447c
+
+	column module
+		dataType: string
+		lineageTag: 751a170a-d82e-5960-b5bf-c8daba6292de
+		summarizeBy: none
+		sourceColumn: module
+
+		annotation SummarizationSetBy = User
+
+	column module_group
+		dataType: string
+		lineageTag: cd5b33e8-d12f-50ed-8a98-277376aaa332
+		summarizeBy: none
+		sourceColumn: module_group
+
+		annotation SummarizationSetBy = User
+
+	partition dim_module = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_module.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"module", type text}, {"module_group", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

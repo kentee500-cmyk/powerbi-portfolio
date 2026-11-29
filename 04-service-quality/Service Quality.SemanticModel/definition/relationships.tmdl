@@ -1,0 +1,23 @@
+relationship 2f484bf9-e74f-5071-9f6e-4b13863640ea
+	fromColumn: fact_tickets.created_date
+	toColumn: dim_date.date
+
+relationship 15b6898a-df72-5055-b6f6-0fa352d7f7a2
+	fromColumn: fact_tickets.product_area
+	toColumn: dim_module.module
+
+relationship aa9e63a2-acb3-5c3a-a230-14a478582f0c
+	fromColumn: fact_test_runs.module
+	toColumn: dim_module.module
+
+relationship 0a96606f-c544-50d0-8950-de1293a7f10c
+	fromColumn: fact_defects.module
+	toColumn: dim_module.module
+
+relationship b919d34c-4e12-5356-b424-3f0f8c16003e
+	fromColumn: fact_test_runs.release_id
+	toColumn: dim_release.release_id
+
+relationship 5f863f19-6386-5abf-be53-5825ef5799df
+	fromColumn: fact_defects.release_id
+	toColumn: dim_release.release_id

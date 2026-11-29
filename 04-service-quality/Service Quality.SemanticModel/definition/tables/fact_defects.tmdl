@@ -1,0 +1,109 @@
+/// 524 defects found in testing or production.
+table fact_defects
+	lineageTag: 440fa1ac-eabe-5ab8-b217-559ebce89fec
+
+	column defect_id
+		dataType: string
+		lineageTag: 95e332b4-94d0-517f-b0f6-438c7ae30136
+		summarizeBy: none
+		sourceColumn: defect_id
+
+		annotation SummarizationSetBy = User
+
+	column release_id
+		dataType: string
+		isHidden
+		lineageTag: 39b968cc-2e28-57ad-9c2c-844b24af3067
+		summarizeBy: none
+		sourceColumn: release_id
+
+		annotation SummarizationSetBy = User
+
+	column module
+		dataType: string
+		isHidden
+		lineageTag: b9414055-c369-52e2-973d-7a6338f4a3b9
+		summarizeBy: none
+		sourceColumn: module
+
+		annotation SummarizationSetBy = User
+
+	column severity
+		dataType: string
+		lineageTag: a0f9f249-48b7-508c-b01e-df115bbbeac0
+		summarizeBy: none
+		sourceColumn: severity
+		sortByColumn: 'Severity Sort'
+
+		annotation SummarizationSetBy = User
+
+	column found_in
+		dataType: string
+		lineageTag: 70bd8bbf-f319-5dc4-a64d-b054c8d3de75
+		summarizeBy: none
+		sourceColumn: found_in
+
+		annotation SummarizationSetBy = User
+
+	column found_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 60609980-5f72-5e87-bb71-6af90b253fc4
+		summarizeBy: none
+		sourceColumn: found_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fixed_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 6f1cf083-cf25-55cc-b61d-8b03fdf4f896
+		summarizeBy: none
+		sourceColumn: fixed_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column status
+		dataType: string
+		lineageTag: dd496cfe-36f4-57a4-a3d4-4ba7b54840e6
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column 'Severity Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fae25dc1-addf-5227-b16d-849d269f6fa2
+		summarizeBy: none
+		sourceColumn: Severity Sort
+
+		annotation SummarizationSetBy = User
+
+	/// Days from found to fixed (fixed defects only).
+	column 'Days to Fix' =
+			IF (
+			    NOT ISBLANK ( fact_defects[fixed_date] ),
+			    DATEDIFF ( fact_defects[found_date], fact_defects[fixed_date], DAY ),
+			    BLANK ()
+			)
+		dataType: int64
+		formatString: 0
+		lineageTag: 107c8be8-46ce-50b6-9088-a2516f9ba6ce
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition fact_defects = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_defects.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"defect_id", type text}, {"release_id", type text}, {"module", type text}, {"severity", type text}, {"found_in", type text}, {"found_date", type date}, {"fixed_date", type date}, {"status", type text}}, "en-US"),
+				    Add0 = Table.AddColumn(Types, "Severity Sort", each if [severity] = "Critical" then 1 else if [severity] = "High" then 2 else if [severity] = "Medium" then 3 else 4, Int64.Type)
+				in
+				    Add0
+
+	annotation PBI_ResultType = Table

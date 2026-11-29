@@ -1,0 +1,78 @@
+/// Test results per release and module.
+table fact_test_runs
+	lineageTag: 9941af66-8ace-5bf4-86a9-a96fa85c7e5f
+
+	column release_id
+		dataType: string
+		isHidden
+		lineageTag: f727f7d5-ab06-5932-8b08-3d67b61da889
+		summarizeBy: none
+		sourceColumn: release_id
+
+		annotation SummarizationSetBy = User
+
+	column test_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: bd2cc937-a369-5ab7-9e4b-e8469526ffd3
+		summarizeBy: none
+		sourceColumn: test_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column module
+		dataType: string
+		isHidden
+		lineageTag: 1e75aed2-8e1b-5ba1-bc0d-7cfdc56e26fc
+		summarizeBy: none
+		sourceColumn: module
+
+		annotation SummarizationSetBy = User
+
+	column tests_run
+		dataType: int64
+		formatString: 0
+		lineageTag: 76ada4ab-d327-5f67-9bed-6198944c1a53
+		summarizeBy: none
+		sourceColumn: tests_run
+
+		annotation SummarizationSetBy = User
+
+	column tests_passed
+		dataType: int64
+		formatString: 0
+		lineageTag: 811d72b6-8aef-5060-a3a8-58c0157af3b7
+		summarizeBy: none
+		sourceColumn: tests_passed
+
+		annotation SummarizationSetBy = User
+
+	column tests_failed
+		dataType: int64
+		formatString: 0
+		lineageTag: 56f30324-2b50-5715-91b9-5e3598921e56
+		summarizeBy: none
+		sourceColumn: tests_failed
+
+		annotation SummarizationSetBy = User
+
+	column tests_blocked
+		dataType: int64
+		formatString: 0
+		lineageTag: 461f69d4-f65e-5410-b663-e87b37c0105a
+		summarizeBy: none
+		sourceColumn: tests_blocked
+
+		annotation SummarizationSetBy = User
+
+	partition fact_test_runs = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_test_runs.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"release_id", type text}, {"test_date", type date}, {"module", type text}, {"tests_run", Int64.Type}, {"tests_passed", Int64.Type}, {"tests_failed", Int64.Type}, {"tests_blocked", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

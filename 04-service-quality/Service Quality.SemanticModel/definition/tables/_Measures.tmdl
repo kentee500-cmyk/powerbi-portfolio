@@ -1,0 +1,131 @@
+/// All measures of the report, grouped in display folders.
+table _Measures
+	lineageTag: 8100b5b7-302d-5f86-81b9-eac6b708a791
+
+	/// Support tickets.
+	measure Tickets = COUNTROWS ( fact_tickets )
+		formatString: #,0
+		displayFolder: 1 Support
+		lineageTag: a3f56eca-1944-59f5-b3d6-1cd72d465918
+
+	/// Tickets with a resolution time.
+	measure 'Resolved Tickets' = COUNTROWS ( FILTER ( fact_tickets, NOT ISBLANK ( fact_tickets[resolution_hours] ) ) )
+		formatString: #,0
+		displayFolder: 1 Support
+		lineageTag: fc6d0175-0818-57dd-bcd1-8b2e07ca01c9
+
+	/// Resolved tickets resolved within their SLA target.
+	measure 'SLA Met' =
+			COUNTROWS (
+			    FILTER (
+			        fact_tickets,
+			        NOT ISBLANK ( fact_tickets[resolution_hours] )
+			            && fact_tickets[resolution_hours] <= fact_tickets[sla_target_hours]
+			    )
+			)
+		formatString: #,0
+		displayFolder: 1 Support
+		lineageTag: bf62bd2e-1ea2-5191-9823-b4c31b8f2c6a
+
+	/// Share of resolved tickets that met the SLA.
+	measure 'SLA Met %' = DIVIDE ( [SLA Met], [Resolved Tickets] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Support
+		lineageTag: 7a51efc0-64d9-5a91-8db3-a6f568377bf8
+
+	/// Median hours to resolve.
+	measure 'Median Resolution Hours' = MEDIAN ( fact_tickets[resolution_hours] )
+		formatString: 0.0
+		displayFolder: 1 Support
+		lineageTag: 9188dd00-1a7e-5d1e-bf37-4a586c26bf0d
+
+	/// Share of tickets reopened.
+	measure 'Reopen Rate' = DIVIDE ( SUM ( fact_tickets[reopened] ), [Tickets] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Support
+		lineageTag: ed90b04b-d8cc-5b82-bd37-3e788e98d5bc
+
+	/// Average satisfaction score (1–5).
+	measure 'Avg CSAT' = AVERAGE ( fact_tickets[csat] )
+		formatString: 0.00
+		displayFolder: 1 Support
+		lineageTag: 988e5ff6-320e-5404-bd3d-1d1816faa76f
+
+	/// Tickets caused by product defects.
+	measure 'Product Defect Tickets' = CALCULATE ( [Tickets], fact_tickets[root_cause] = "Product defect" )
+		formatString: #,0
+		displayFolder: 1 Support
+		lineageTag: b99bcfe8-9b33-5c72-b986-0d743ff986d9
+
+	/// Average tickets per day that had tickets (use with weekdays only).
+	measure 'Tickets per Weekday' = DIVIDE ( [Tickets], DISTINCTCOUNT ( fact_tickets[created_date] ) )
+		formatString: 0.0
+		displayFolder: 1 Support
+		lineageTag: c9f7799a-c716-5f41-b53f-01d7fbbe6b8e
+
+	/// Tests executed.
+	measure 'Tests Run' = SUM ( fact_test_runs[tests_run] )
+		formatString: #,0
+		displayFolder: 2 Testing
+		lineageTag: 11b307e4-4776-5e15-8f19-b3f7396ca912
+
+	/// Share of tests passed.
+	measure 'Pass Rate' = DIVIDE ( SUM ( fact_test_runs[tests_passed] ), [Tests Run] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Testing
+		lineageTag: 319f5244-d074-59e9-9bfe-c68e04de4476
+
+	/// Share of tests failed.
+	measure 'Fail Rate' = DIVIDE ( SUM ( fact_test_runs[tests_failed] ), [Tests Run] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Testing
+		lineageTag: 325f163b-6693-5a39-b0c8-fa697b6b6869
+
+	/// Defects logged.
+	measure Defects = COUNTROWS ( fact_defects )
+		formatString: #,0
+		displayFolder: 3 Defects
+		lineageTag: de892d3d-f4eb-557a-ad81-a388fad4a5fb
+
+	/// Defects found in production.
+	measure 'Escaped Defects' = CALCULATE ( [Defects], fact_defects[found_in] = "Production" )
+		formatString: #,0
+		displayFolder: 3 Defects
+		lineageTag: dc128423-88b8-5fd9-88df-1a5e73380fec
+
+	/// Share of defects found in production instead of testing.
+	measure 'Escape Rate' = DIVIDE ( [Escaped Defects], [Defects] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Defects
+		lineageTag: 7e29eac3-5931-568d-a8d5-2d53959a5593
+
+	/// Defects not yet fixed.
+	measure 'Open Defects' = CALCULATE ( [Defects], fact_defects[status] = "Open" )
+		formatString: #,0
+		displayFolder: 3 Defects
+		lineageTag: 45e6c05d-b3aa-5c8d-bb06-1a9d6d52cce6
+
+	/// Median days from found to fixed.
+	measure 'Median Days to Fix' = MEDIAN ( fact_defects[Days to Fix] )
+		formatString: 0.0
+		displayFolder: 3 Defects
+		lineageTag: 765ba08c-aca3-59f3-bbdc-95c4c614d829
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 75d5c690-033d-5314-bcaf-5ff91e798523
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
