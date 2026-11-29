@@ -1,0 +1,464 @@
+/// All measures of the report, grouped in display folders from base KPIs to title text.
+table !Measures
+	lineageTag: 1af2e51d-a12f-5cdf-af26-3e4feee10ff2
+
+	/// Net sales after discounts.
+	measure Revenue = SUM ( Sales[Sales Amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Base
+		lineageTag: 9dc6b8c5-1a2a-5e6e-878a-0c19b0f4cb2b
+
+	/// Sales at list price, before discounts.
+	measure 'Gross Sales' = SUM ( Sales[Gross Amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Base
+		lineageTag: d3f21d25-db19-5e43-a700-fae02ebadf5f
+
+	/// Total discount given.
+	measure Discount = SUM ( Sales[Discount Amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Base
+		lineageTag: 25a5b7dc-bed8-51d6-94a8-1929b7f3c0af
+
+	/// Cost of goods sold.
+	measure Cost = SUM ( Sales[Cost Amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Base
+		lineageTag: 65450a84-5f98-53dd-b80e-33c38e4a2a96
+
+	/// Revenue minus cost.
+	measure 'Gross Profit' = [Revenue] - [Cost]
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Base
+		lineageTag: 8bbe0db9-43fe-5159-a94b-964e5b2c2780
+
+	/// Gross profit as a share of revenue.
+	measure 'Gross Margin %' = DIVIDE ( [Gross Profit], [Revenue] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Base
+		lineageTag: 4761dc8e-3a5e-5226-bd9a-4bc5469aee20
+
+	/// Number of distinct orders.
+	measure Orders = DISTINCTCOUNT ( Sales[Order ID] )
+		formatString: #,0
+		displayFolder: 1 Base
+		lineageTag: 41ae8a71-f2c8-5a8f-a704-1a03d07cb174
+
+	/// Units sold.
+	measure Units = SUM ( Sales[Quantity] )
+		formatString: #,0
+		displayFolder: 1 Base
+		lineageTag: b263204f-b082-5d9a-9295-63c2c4b43e10
+
+	/// Revenue per order (AOV).
+	measure 'Avg Order Value' = DIVIDE ( [Revenue], [Orders] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1 Base
+		lineageTag: bbbf0cae-d447-56c1-adac-d05a408df84b
+
+	/// Average units in one order.
+	measure 'Units per Order' = DIVIDE ( [Units], [Orders] )
+		formatString: 0.00
+		displayFolder: 1 Base
+		lineageTag: 8c265427-0b41-5edb-b580-495b025f3945
+
+	/// Discount as a share of gross sales.
+	measure 'Avg Discount %' = DIVIDE ( [Discount], [Gross Sales] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Base
+		lineageTag: bbef9900-ecf8-58bf-9646-fdf7cceacd44
+
+	/// Number of distinct customers who ordered.
+	measure Customers = DISTINCTCOUNT ( Sales[CustomerKey] )
+		formatString: #,0
+		displayFolder: 1 Base
+		lineageTag: b34576e5-07a4-5e70-a6ef-bd64dfc4991a
+
+	/// Revenue divided by customers.
+	measure 'Revenue per Customer' = DIVIDE ( [Revenue], [Customers] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1 Base
+		lineageTag: f1c15cc4-a8a5-5f9f-8909-cfdc760ef8a6
+
+	/// Gross sales per unit, before discount.
+	measure 'Avg Selling Price' = DIVIDE ( [Gross Sales], [Units] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1 Base
+		lineageTag: de6f37cd-6602-52f1-8c83-cc59ab4bcbce
+
+	/// Revenue per calendar day in the current context.
+	measure 'Avg Daily Revenue' = DIVIDE ( [Revenue], COUNTROWS ( 'Date' ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Base
+		lineageTag: 42b9d8ed-6200-56b1-a26e-fac82a08ae92
+
+	/// Revenue in the same period last year.
+	measure 'Revenue PY' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Prior Year
+		lineageTag: 86f6d8f5-9d1d-565c-824c-4a8f1c19d8ca
+
+	/// Revenue change vs last year.
+	measure 'Revenue YoY' = IF ( NOT ISBLANK ( [Revenue PY] ), [Revenue] - [Revenue PY] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Prior Year
+		lineageTag: 8f7b3c09-d8a0-5069-80f9-32c52828009e
+
+	/// Revenue growth vs last year.
+	measure 'Revenue YoY %' = DIVIDE ( [Revenue] - [Revenue PY], [Revenue PY] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Prior Year
+		lineageTag: 5d1f2f36-15e6-54fe-ad65-c7b5f7143664
+
+	/// Gross profit in the same period last year.
+	measure 'Gross Profit PY' = CALCULATE ( [Gross Profit], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Prior Year
+		lineageTag: aaf51ed6-27f9-59ec-beb7-6b383b30a00e
+
+	/// Gross profit growth vs last year.
+	measure 'Gross Profit YoY %' = DIVIDE ( [Gross Profit] - [Gross Profit PY], [Gross Profit PY] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Prior Year
+		lineageTag: 17655bfb-9a47-58a0-a3b5-7fb191d70122
+
+	/// Gross margin in the same period last year.
+	measure 'Gross Margin % PY' = CALCULATE ( [Gross Margin %], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Prior Year
+		lineageTag: 9c055c87-f94e-55c0-b9c1-cfb47d0420a4
+
+	/// Change in gross margin, in percentage points.
+	measure 'Gross Margin YoY pp' = IF ( NOT ISBLANK ( [Gross Margin % PY] ), ( [Gross Margin %] - [Gross Margin % PY] ) * 100 )
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		displayFolder: 2 Prior Year
+		lineageTag: fccd068e-e853-5240-8c18-970a2e56b395
+
+	/// Orders in the same period last year.
+	measure 'Orders PY' = CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: 2 Prior Year
+		lineageTag: 92c48aee-dd1c-5720-940b-2e5fdf2f5255
+
+	/// Order growth vs last year.
+	measure 'Orders YoY %' = DIVIDE ( [Orders] - [Orders PY], [Orders PY] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Prior Year
+		lineageTag: 4d2b76b2-fc61-503f-9556-eef8499e5153
+
+	/// Units in the same period last year.
+	measure 'Units PY' = CALCULATE ( [Units], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: 2 Prior Year
+		lineageTag: bf7cad23-38c3-5e26-943e-707ceaa459ae
+
+	/// Unit growth vs last year.
+	measure 'Units YoY %' = DIVIDE ( [Units] - [Units PY], [Units PY] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Prior Year
+		lineageTag: c9e5079f-6e2b-5e0f-be5a-d3d95f961739
+
+	/// Customers in the same period last year.
+	measure 'Customers PY' = CALCULATE ( [Customers], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: 2 Prior Year
+		lineageTag: 49017d71-4a75-5fd1-97e8-2bf8b48bc030
+
+	/// Customer growth vs last year.
+	measure 'Customers YoY %' = DIVIDE ( [Customers] - [Customers PY], [Customers PY] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Prior Year
+		lineageTag: 0d6943c4-01d2-54fc-93ed-de6b88f20e6a
+
+	/// AOV in the same period last year.
+	measure 'Avg Order Value PY' = CALCULATE ( [Avg Order Value], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 2 Prior Year
+		lineageTag: 6570dace-2dc6-571b-968c-6c5fc046c02d
+
+	/// AOV growth vs last year.
+	measure 'Avg Order Value YoY %' = DIVIDE ( [Avg Order Value] - [Avg Order Value PY], [Avg Order Value PY] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Prior Year
+		lineageTag: f1120080-470c-5096-901b-7a03d1f5e4e1
+
+	/// Revenue from 1 January to the last date in context.
+	measure 'Revenue YTD' = CALCULATE ( [Revenue], DATESYTD ( 'Date'[Date] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 3 Year to Date
+		lineageTag: 137ec892-3a06-53a6-8182-25fdfc5c2050
+
+	/// Year-to-date revenue last year.
+	measure 'Revenue PY YTD' = CALCULATE ( [Revenue YTD], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 3 Year to Date
+		lineageTag: cad11209-fc6b-51c9-9588-6f6992a3f1ff
+
+	/// Year-to-date growth vs last year.
+	measure 'Revenue YTD YoY %' = DIVIDE ( [Revenue YTD] - [Revenue PY YTD], [Revenue PY YTD] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Year to Date
+		lineageTag: 82896efd-8644-54f8-b4f5-109ee9535fad
+
+	/// Revenue from the online channel.
+	measure 'Online Revenue' = CALCULATE ( [Revenue], KEEPFILTERS ( Channel[Channel] = "Online" ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 4 Channel
+		lineageTag: 3b07a142-550f-5364-8f7a-a4cde6a406fe
+
+	/// Revenue from retail stores.
+	measure 'Retail Revenue' = CALCULATE ( [Revenue], KEEPFILTERS ( Channel[Channel] = "Retail" ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 4 Channel
+		lineageTag: 6c2852d5-d156-561e-9291-93e4f45a6e83
+
+	/// Online revenue as a share of total revenue.
+	measure 'Online Share %' = DIVIDE ( [Online Revenue], CALCULATE ( [Revenue], REMOVEFILTERS ( Channel ) ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4 Channel
+		lineageTag: fb124347-f52f-542a-9a65-04f04f2c2497
+
+	/// Online share in the same period last year.
+	measure 'Online Share % PY' = CALCULATE ( [Online Share %], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4 Channel
+		lineageTag: bb16a48a-0021-58f1-97ab-1fb8002406c1
+
+	/// Change in online share, in percentage points.
+	measure 'Online Share YoY pp' = IF ( NOT ISBLANK ( [Online Share % PY] ), ( [Online Share %] - [Online Share % PY] ) * 100 )
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		displayFolder: 4 Channel
+		lineageTag: c9859b93-64f1-5057-ba7b-89373b0649fe
+
+	/// Revenue from Trail Tech, the category launched in March 2025.
+	measure 'New Category Revenue' = CALCULATE ( [Revenue], KEEPFILTERS ( 'Product'[Is New Category] = "Yes" ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 5 Mix
+		lineageTag: f2b87e17-07be-5969-8c9a-b4a05d923ccf
+
+	/// Trail Tech revenue as a share of all revenue.
+	measure 'New Category Share %' = DIVIDE ( [New Category Revenue], CALCULATE ( [Revenue], REMOVEFILTERS ( 'Product' ) ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5 Mix
+		lineageTag: a673f867-53ff-5566-a7a9-23e8344e8178
+
+	/// Share of the revenue of everything selected on the page (for drill-down bars).
+	measure 'Revenue Share %' = DIVIDE ( [Revenue], CALCULATE ( [Revenue], ALLSELECTED () ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5 Mix
+		lineageTag: 8c0c553a-0ae7-51d1-b3a6-a77dd43ea1cd
+
+	/// Revenue of a month divided by the average month in the selected period. 1.00 = an average month.
+	measure 'Seasonality Index' =
+			VAR _avgMonth = CALCULATE ( AVERAGEX ( VALUES ( 'Date'[Year Month Number] ), [Revenue] ), ALLSELECTED ( 'Date' ) )
+			RETURN DIVIDE ( [Revenue], _avgMonth )
+		formatString: 0.00
+		displayFolder: 5 Mix
+		lineageTag: c393c582-eb44-5c3d-8484-0b0c4df0b458
+
+	/// Text of the current geography, product and channel selection, used in titles.
+	measure 'Selected Scope' =
+			VAR _country = IF ( ISFILTERED ( Country[Country] ), SELECTEDVALUE ( Country[Country] ) )
+			VAR _region = IF ( ISFILTERED ( Country[Region] ), SELECTEDVALUE ( Country[Region] ) )
+			VAR _category = IF ( ISFILTERED ( 'Product'[Category] ), SELECTEDVALUE ( 'Product'[Category] ) )
+			VAR _product = IF ( ISFILTERED ( 'Product'[Product] ), SELECTEDVALUE ( 'Product'[Product] ) )
+			VAR _channel = IF ( ISFILTERED ( Channel[Channel] ), SELECTEDVALUE ( Channel[Channel] ) )
+			VAR _geo = COALESCE ( _country, _region, "all countries" )
+			VAR _item = COALESCE ( _product, _category )
+			RETURN
+			    _geo
+			        & IF ( NOT ISBLANK ( _item ), " · " & _item )
+			        & IF ( NOT ISBLANK ( _channel ), " · " & _channel )
+		displayFolder: 9 Titles
+		lineageTag: 213914c9-d019-55a6-bf51-e58871754990
+
+	/// Text of the selected period (one month, one year or all years), used in titles.
+	measure 'Selected Period' =
+			VAR _year = SELECTEDVALUE ( 'Date'[Year] )
+			VAR _months = DISTINCTCOUNT ( 'Date'[Year Month Number] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        _months = 1, SELECTEDVALUE ( 'Date'[Month] ) & " " & _year,
+			        NOT ISBLANK ( _year ), FORMAT ( _year, "0" ),
+			        "2024–2026"
+			    )
+		displayFolder: 9 Titles
+		lineageTag: 774385e0-f089-57e1-8e24-b2baa640d21f
+
+	/// Title of the Overview page.
+	measure 'Title Overview' = "Revenue for " & [Selected Scope] & ", " & [Selected Period]
+		displayFolder: 9 Titles
+		lineageTag: 216c73b2-be6b-5aea-865d-7d3f588a0a7f
+
+	/// Title of the main trend chart.
+	measure 'Title Trend' = "Monthly revenue by region vs last year · " & [Selected Scope]
+		displayFolder: 9 Titles
+		lineageTag: 7bbe4864-2edb-56ab-bf7a-3d8b1d088026
+
+	/// Title of the country visual.
+	measure 'Title Country' = "Revenue by country · " & [Selected Period]
+		displayFolder: 9 Titles
+		lineageTag: 78bbf77d-dc0f-51f1-97f8-d4f227c83344
+
+	/// Title of the category visual.
+	measure 'Title Category' = "Revenue by category in " & [Selected Scope]
+		displayFolder: 9 Titles
+		lineageTag: a254595a-7ce9-5876-b84b-760f4d8a1001
+
+	/// Title of the seasonality visual.
+	measure 'Title Seasonality' = "Seasonality by month · " & [Selected Scope]
+		displayFolder: 9 Titles
+		lineageTag: c435e52e-6ab2-5de0-b1ce-5e301e638ba3
+
+	/// Title of the growth visual.
+	measure 'Title Growth' = "Growth vs last year · " & [Selected Scope] & ", " & [Selected Period]
+		displayFolder: 9 Titles
+		lineageTag: 33df5a36-bd0f-56a2-afd6-9f7e4e6b6f9d
+
+	/// Title of the online vs retail visual.
+	measure 'Title Channel' = "Online vs retail · " & [Selected Scope]
+		displayFolder: 9 Titles
+		lineageTag: 8f812f1e-3151-577b-998f-abc4e87ed97f
+
+	/// Title of the hidden Order details drill-through page.
+	measure 'Title Order Details' = "Orders for " & [Selected Scope] & ", " & [Selected Period]
+		displayFolder: 9 Titles
+		lineageTag: cc139854-974a-5788-9dfd-a01eaaf5a468
+
+	/// Card subtitle: change of Revenue vs last year.
+	measure 'KPI Revenue Delta' =
+			VAR _d = [Revenue YoY %]
+			RETURN
+			    IF ( ISBLANK ( [Revenue PY] ), "no prior year", IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.0%" ) & " vs PY" )
+		displayFolder: 8 KPI Labels
+		lineageTag: 0a058296-5050-51a2-bf33-b08c041be0ad
+
+	/// Card subtitle colour: green up, red down.
+	measure 'KPI Revenue Color' =
+			VAR _d = [Revenue YoY %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _d ), "#605E5C", _d < 0, "#C4314B", "#107C10" )
+		displayFolder: 8 KPI Labels
+		lineageTag: 7741ee9b-40d7-5597-82e5-bdd9f9730529
+
+	/// Card subtitle: change of Gross Margin vs last year.
+	measure 'KPI Gross Margin Delta' =
+			VAR _d = [Gross Margin YoY pp]
+			RETURN
+			    IF ( ISBLANK ( _d ), "no prior year", IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.0" ) & " pp vs PY" )
+		displayFolder: 8 KPI Labels
+		lineageTag: 595d657c-4ab4-5415-855a-16adf5e1ee7a
+
+	/// Card subtitle colour: green up, red down.
+	measure 'KPI Gross Margin Color' =
+			VAR _d = [Gross Margin YoY pp]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _d ), "#605E5C", _d < 0, "#C4314B", "#107C10" )
+		displayFolder: 8 KPI Labels
+		lineageTag: b86a0508-33d0-530f-bede-c6970a084c00
+
+	/// Card subtitle: change of Orders vs last year.
+	measure 'KPI Orders Delta' =
+			VAR _d = [Orders YoY %]
+			RETURN
+			    IF ( ISBLANK ( [Orders PY] ), "no prior year", IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.0%" ) & " vs PY" )
+		displayFolder: 8 KPI Labels
+		lineageTag: 08f456e0-e704-5c28-b4ff-688f2aecd1f5
+
+	/// Card subtitle colour: green up, red down.
+	measure 'KPI Orders Color' =
+			VAR _d = [Orders YoY %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _d ), "#605E5C", _d < 0, "#C4314B", "#107C10" )
+		displayFolder: 8 KPI Labels
+		lineageTag: 2b404bbc-09f2-567b-95be-e85cd89d16a7
+
+	/// Card subtitle: change of Customers vs last year.
+	measure 'KPI Customers Delta' =
+			VAR _d = [Customers YoY %]
+			RETURN
+			    IF ( ISBLANK ( [Customers PY] ), "no prior year", IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.0%" ) & " vs PY" )
+		displayFolder: 8 KPI Labels
+		lineageTag: bce3bb19-d804-5254-8bfa-d705ba535b53
+
+	/// Card subtitle colour: green up, red down.
+	measure 'KPI Customers Color' =
+			VAR _d = [Customers YoY %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _d ), "#605E5C", _d < 0, "#C4314B", "#107C10" )
+		displayFolder: 8 KPI Labels
+		lineageTag: 4c51ce6e-325b-5075-89a8-5566168b3362
+
+	/// Card subtitle: change of AOV vs last year.
+	measure 'KPI AOV Delta' =
+			VAR _d = [Avg Order Value YoY %]
+			RETURN
+			    IF ( ISBLANK ( [Avg Order Value PY] ), "no prior year", IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.0%" ) & " vs PY" )
+		displayFolder: 8 KPI Labels
+		lineageTag: 33c96fb5-1171-5217-b150-bb0344619d23
+
+	/// Card subtitle colour: green up, red down.
+	measure 'KPI AOV Color' =
+			VAR _d = [Avg Order Value YoY %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _d ), "#605E5C", _d < 0, "#C4314B", "#107C10" )
+		displayFolder: 8 KPI Labels
+		lineageTag: 19cd0c9e-2d11-5f29-b3f1-b561c5d8568a
+
+	/// Card subtitle: change of Units vs last year.
+	measure 'KPI Units Delta' =
+			VAR _d = [Units YoY %]
+			RETURN
+			    IF ( ISBLANK ( [Units PY] ), "no prior year", IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.0%" ) & " vs PY" )
+		displayFolder: 8 KPI Labels
+		lineageTag: 36ca0bbe-d492-50be-b84a-f0b522855302
+
+	/// Card subtitle colour: green up, red down.
+	measure 'KPI Units Color' =
+			VAR _d = [Units YoY %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _d ), "#605E5C", _d < 0, "#C4314B", "#107C10" )
+		displayFolder: 8 KPI Labels
+		lineageTag: ad1712d7-9688-504a-b73a-a71420586061
+
+	/// Card subtitle: change of Online Share vs last year.
+	measure 'KPI Online Share Delta' =
+			VAR _d = [Online Share YoY pp]
+			RETURN
+			    IF ( ISBLANK ( _d ), "no prior year", IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.0" ) & " pp vs PY" )
+		displayFolder: 8 KPI Labels
+		lineageTag: ec204f32-a938-5422-b65f-a353b7f877fa
+
+	/// Card subtitle colour: green up, red down.
+	measure 'KPI Online Share Color' =
+			VAR _d = [Online Share YoY pp]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( _d ), "#605E5C", _d < 0, "#C4314B", "#107C10" )
+		displayFolder: 8 KPI Labels
+		lineageTag: 4a2c702a-9373-5aa3-aa2a-89fa7b5619c5
+
+	/// Title of the Analysis page.
+	measure 'Title Analysis' = "Analysis for " & [Selected Scope] & ", " & [Selected Period]
+		displayFolder: 9 Titles
+		lineageTag: ebb09116-e97e-5829-bc07-27dd1b9954c3
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: df44f03e-2262-5502-82c5-1afb5d9dd962
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition !Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

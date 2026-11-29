@@ -1,0 +1,70 @@
+/// 15 countries in 3 regions. Australia and Brazil are in the southern hemisphere.
+table Country
+	lineageTag: 3e8c9d21-b477-5bdf-ab9d-37319d18d497
+
+	column CountryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: abd98530-12ba-58a0-8bb0-4419e6b7867f
+		summarizeBy: none
+		sourceColumn: CountryKey
+
+		annotation SummarizationSetBy = User
+
+	column Country
+		dataType: string
+		lineageTag: b2b87c87-624d-5f5d-8606-5e26dbc658df
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = User
+
+	column 'Country Code'
+		dataType: string
+		lineageTag: 93a4366f-80f3-520a-8c29-45279353330a
+		summarizeBy: none
+		sourceColumn: Country Code
+
+		annotation SummarizationSetBy = User
+
+	column Region
+		dataType: string
+		lineageTag: d1912f95-46b6-5a0b-a9bf-7ef1c22505b3
+		summarizeBy: none
+		sourceColumn: Region
+		sortByColumn: 'Region Sort'
+
+		annotation SummarizationSetBy = User
+
+	column Hemisphere
+		dataType: string
+		lineageTag: 024ed318-cc69-53cb-a641-d904ca7de23d
+		summarizeBy: none
+		sourceColumn: Hemisphere
+
+		annotation SummarizationSetBy = User
+
+	column 'Region Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f969e63a-f0ee-5e82-9a3e-7b15308c885f
+		summarizeBy: none
+		sourceColumn: Region Sort
+
+		annotation SummarizationSetBy = User
+
+	partition Country = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\countries.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"CountryKey", Int64.Type}, {"Country", type text}, {"Country Code", type text}, {"Region", type text}, {"Hemisphere", type text}, {"Region Sort", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

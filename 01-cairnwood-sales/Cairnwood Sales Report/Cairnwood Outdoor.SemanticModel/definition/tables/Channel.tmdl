@@ -1,0 +1,45 @@
+/// Sales channel: Online or Retail.
+table Channel
+	lineageTag: d386b0c6-f3bf-5568-8389-43af067cb516
+
+	column ChannelKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aafc77a3-7575-54d3-9d1f-b7e167cff987
+		summarizeBy: none
+		sourceColumn: ChannelKey
+
+		annotation SummarizationSetBy = User
+
+	column Channel
+		dataType: string
+		lineageTag: 9fca2f50-15f8-582f-83e4-928344f5c8da
+		summarizeBy: none
+		sourceColumn: Channel
+		sortByColumn: 'Channel Sort'
+
+		annotation SummarizationSetBy = User
+
+	column 'Channel Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7f7a4167-535f-5b5b-b875-7f92efa77955
+		summarizeBy: none
+		sourceColumn: Channel Sort
+
+		annotation SummarizationSetBy = User
+
+	partition Channel = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\channels.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"ChannelKey", Int64.Type}, {"Channel", type text}, {"Channel Sort", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

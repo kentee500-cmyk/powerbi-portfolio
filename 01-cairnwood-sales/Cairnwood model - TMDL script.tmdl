@@ -1,0 +1,975 @@
+createOrReplace
+
+	/// Folder with the CSV files. Change it if you move the data, then refresh.
+	expression DataFolder = "C:\Users\taiwo\OneDrive\Desktop\Power BI\Outdoor Gear\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+		lineageTag: 24e11cb0-194b-557c-8575-ddaf3883f19f
+
+		annotation PBI_ResultType = Text
+
+	/// Calendar 2023-2025, one row per day. Marked as the date table.
+	table 'Date'
+		lineageTag: 2867a25c-d43e-5571-be0f-d8076453cbbe
+		dataCategory: Time
+
+		/// Calendar day. Key of the date table.
+		column 'Date'
+			dataType: dateTime
+			isKey
+			formatString: Short Date
+			lineageTag: 231b93fa-89cb-5ed5-b435-6ff6fab91c28
+			summarizeBy: none
+			sourceColumn: Date
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column Year
+			dataType: int64
+			formatString: 0
+			lineageTag: da994984-784b-5e76-8c57-779d9cbb1782
+			summarizeBy: none
+			sourceColumn: Year
+
+			annotation SummarizationSetBy = User
+
+		column Quarter
+			dataType: string
+			lineageTag: 147f2fff-aca7-5f69-aeab-f648aeb8098b
+			summarizeBy: none
+			sourceColumn: Quarter
+
+			annotation SummarizationSetBy = User
+
+		column 'Year Quarter'
+			dataType: string
+			lineageTag: f473d16a-f5cf-5c3a-8779-c59df630de8d
+			summarizeBy: none
+			sourceColumn: Year Quarter
+			sortByColumn: 'Year Quarter Number'
+
+			annotation SummarizationSetBy = User
+
+		column 'Year Quarter Number'
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 1eb9c0cb-9216-5413-8edd-4b2117c0bc43
+			summarizeBy: none
+			sourceColumn: Year Quarter Number
+
+			annotation SummarizationSetBy = User
+
+		column 'Month Number'
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 48bb013a-38a6-5715-a0eb-b75d3d273123
+			summarizeBy: none
+			sourceColumn: Month Number
+
+			annotation SummarizationSetBy = User
+
+		column Month
+			dataType: string
+			lineageTag: a0a05650-2159-5cb2-87bf-f90e68042d15
+			summarizeBy: none
+			sourceColumn: Month
+			sortByColumn: 'Month Number'
+
+			annotation SummarizationSetBy = User
+
+		column 'Month Short'
+			dataType: string
+			lineageTag: 28db1b03-e548-5d48-884b-95d0cc62f37a
+			summarizeBy: none
+			sourceColumn: Month Short
+			sortByColumn: 'Month Number'
+
+			annotation SummarizationSetBy = User
+
+		column 'Year Month'
+			dataType: string
+			lineageTag: a77f2bdc-e75c-5a9e-bd08-18427742abf9
+			summarizeBy: none
+			sourceColumn: Year Month
+			sortByColumn: 'Year Month Number'
+
+			annotation SummarizationSetBy = User
+
+		column 'Year Month Number'
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 0c99b9bf-1fc6-505a-998c-a5170ac7a971
+			summarizeBy: none
+			sourceColumn: Year Month Number
+
+			annotation SummarizationSetBy = User
+
+		column 'Week of Year'
+			dataType: int64
+			formatString: 0
+			lineageTag: 4467edd7-1ba2-5322-b5d4-5866fa263312
+			summarizeBy: none
+			sourceColumn: Week of Year
+
+			annotation SummarizationSetBy = User
+
+		column 'Day of Month'
+			dataType: int64
+			formatString: 0
+			lineageTag: 07ba174f-9ebd-5076-83f9-dae43128d5c7
+			summarizeBy: none
+			sourceColumn: Day of Month
+
+			annotation SummarizationSetBy = User
+
+		column 'Weekday Number'
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 7d7c0e01-26b8-5b78-a571-3a5319a302b4
+			summarizeBy: none
+			sourceColumn: Weekday Number
+
+			annotation SummarizationSetBy = User
+
+		column Weekday
+			dataType: string
+			lineageTag: d014f798-08c7-5ab9-a93e-d12d2865b87d
+			summarizeBy: none
+			sourceColumn: Weekday
+			sortByColumn: 'Weekday Number'
+
+			annotation SummarizationSetBy = User
+
+		column 'Weekday Short'
+			dataType: string
+			lineageTag: 2fadd4cc-650f-5380-819d-1437e480a13d
+			summarizeBy: none
+			sourceColumn: Weekday Short
+			sortByColumn: 'Weekday Number'
+
+			annotation SummarizationSetBy = User
+
+		column 'Is Weekend'
+			dataType: string
+			lineageTag: 5a11eb6d-f369-594e-a8d9-ebe3c1a54136
+			summarizeBy: none
+			sourceColumn: Is Weekend
+
+			annotation SummarizationSetBy = User
+
+		/// Yes for Black Friday through Cyber Monday.
+		column 'Is Black Friday Weekend'
+			dataType: string
+			lineageTag: a49aa273-f199-55e3-8b43-dd0b6d640fa7
+			summarizeBy: none
+			sourceColumn: Is Black Friday Weekend
+
+			annotation SummarizationSetBy = User
+
+		partition 'Date' = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(DataFolder & "\calendar.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					    Types = Table.TransformColumnTypes(Headers, {{"Date", type date}, {"Year", Int64.Type}, {"Quarter", type text}, {"Year Quarter", type text}, {"Year Quarter Number", Int64.Type}, {"Month Number", Int64.Type}, {"Month", type text}, {"Month Short", type text}, {"Year Month", type text}, {"Year Month Number", Int64.Type}, {"Week of Year", Int64.Type}, {"Day of Month", Int64.Type}, {"Weekday Number", Int64.Type}, {"Weekday", type text}, {"Weekday Short", type text}, {"Is Weekend", type text}, {"Is Black Friday Weekend", type text}}, "en-US")
+					in
+					    Types
+
+		annotation PBI_ResultType = Table
+
+	/// 48 products in 6 categories. Trail Tech launched 1 Mar 2024.
+	table Product
+		lineageTag: 1623962d-d773-5b20-907c-ab36d7e7ea0a
+
+		column ProductKey
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 6d87fe76-ac96-5963-b88f-7d52dee0fcc2
+			summarizeBy: none
+			sourceColumn: ProductKey
+
+			annotation SummarizationSetBy = User
+
+		column Product
+			dataType: string
+			lineageTag: eff63991-a1e1-543e-95a3-fb37fcf16bf4
+			summarizeBy: none
+			sourceColumn: Product
+
+			annotation SummarizationSetBy = User
+
+		column Category
+			dataType: string
+			lineageTag: fcd4705b-ca62-5740-a824-35758ab1f732
+			summarizeBy: none
+			sourceColumn: Category
+			sortByColumn: 'Category Sort'
+
+			annotation SummarizationSetBy = User
+
+		column 'Category Sort'
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 2f6d008a-507f-5ebb-9147-9b82387cebdb
+			summarizeBy: none
+			sourceColumn: Category Sort
+
+			annotation SummarizationSetBy = User
+
+		column SKU
+			dataType: string
+			lineageTag: 5076f8ef-1ca6-57bd-9323-81f0dfe40fdf
+			summarizeBy: none
+			sourceColumn: SKU
+
+			annotation SummarizationSetBy = User
+
+		column 'List Price'
+			dataType: double
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			lineageTag: 54354dd0-1801-5558-a51f-a067ab0f1004
+			summarizeBy: none
+			sourceColumn: List Price
+
+			annotation SummarizationSetBy = User
+
+		column 'Unit Cost'
+			dataType: double
+			isHidden
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			lineageTag: 3a153a86-3acd-57da-bd3b-cde1f60121af
+			summarizeBy: none
+			sourceColumn: Unit Cost
+
+			annotation SummarizationSetBy = User
+
+		column 'Launch Date'
+			dataType: dateTime
+			formatString: Short Date
+			lineageTag: cdd22fb5-68a8-592c-8e2e-8cb2a3d1e2f1
+			summarizeBy: none
+			sourceColumn: Launch Date
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column 'Is New Category'
+			dataType: string
+			lineageTag: 53fea85a-6a26-55f9-a5cc-9aa98482b9ff
+			summarizeBy: none
+			sourceColumn: Is New Category
+
+			annotation SummarizationSetBy = User
+
+		partition Product = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(DataFolder & "\products.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					    Types = Table.TransformColumnTypes(Headers, {{"ProductKey", Int64.Type}, {"Product", type text}, {"Category", type text}, {"Category Sort", Int64.Type}, {"SKU", type text}, {"List Price", type number}, {"Unit Cost", type number}, {"Launch Date", type date}, {"Is New Category", type text}}, "en-US")
+					in
+					    Types
+
+		annotation PBI_ResultType = Table
+
+	/// 15 countries in 3 regions. Australia and Brazil are in the southern hemisphere.
+	table Country
+		lineageTag: d1f997a3-c69d-51b2-857c-6fa641b352dc
+
+		column CountryKey
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 671a897e-f7f0-5393-8d53-3e6a6374c4b2
+			summarizeBy: none
+			sourceColumn: CountryKey
+
+			annotation SummarizationSetBy = User
+
+		column Country
+			dataType: string
+			lineageTag: 17778bf0-9f44-55ef-837d-61a257738047
+			dataCategory: Country
+			summarizeBy: none
+			sourceColumn: Country
+
+			annotation SummarizationSetBy = User
+
+		column 'Country Code'
+			dataType: string
+			lineageTag: 83872d4f-73f9-52a3-b1e3-dabe073484f6
+			summarizeBy: none
+			sourceColumn: Country Code
+
+			annotation SummarizationSetBy = User
+
+		column Region
+			dataType: string
+			lineageTag: 20815c35-1100-5421-a079-002548a46f17
+			summarizeBy: none
+			sourceColumn: Region
+			sortByColumn: 'Region Sort'
+
+			annotation SummarizationSetBy = User
+
+		column Hemisphere
+			dataType: string
+			lineageTag: f3e1b65c-a81a-52c4-97c3-2b4a2bbe6665
+			summarizeBy: none
+			sourceColumn: Hemisphere
+
+			annotation SummarizationSetBy = User
+
+		column 'Region Sort'
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: f1b9b86e-3951-5d7d-8108-cf2daf149dc6
+			summarizeBy: none
+			sourceColumn: Region Sort
+
+			annotation SummarizationSetBy = User
+
+		partition Country = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(DataFolder & "\countries.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					    Types = Table.TransformColumnTypes(Headers, {{"CountryKey", Int64.Type}, {"Country", type text}, {"Country Code", type text}, {"Region", type text}, {"Hemisphere", type text}, {"Region Sort", Int64.Type}}, "en-US")
+					in
+					    Types
+
+		annotation PBI_ResultType = Table
+
+	/// Sales channel: Online or Retail.
+	table Channel
+		lineageTag: 9350d987-0079-5a42-b477-828493a120ff
+
+		column ChannelKey
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 61142d05-92e6-58c9-9d40-d4cc26cfd372
+			summarizeBy: none
+			sourceColumn: ChannelKey
+
+			annotation SummarizationSetBy = User
+
+		column Channel
+			dataType: string
+			lineageTag: 4af67ab5-c00a-5682-ad26-302ceb2a56d9
+			summarizeBy: none
+			sourceColumn: Channel
+			sortByColumn: 'Channel Sort'
+
+			annotation SummarizationSetBy = User
+
+		column 'Channel Sort'
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 6e1c290f-30fc-5583-a838-252cff747f42
+			summarizeBy: none
+			sourceColumn: Channel Sort
+
+			annotation SummarizationSetBy = User
+
+		partition Channel = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(DataFolder & "\channels.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					    Types = Table.TransformColumnTypes(Headers, {{"ChannelKey", Int64.Type}, {"Channel", type text}, {"Channel Sort", Int64.Type}}, "en-US")
+					in
+					    Types
+
+		annotation PBI_ResultType = Table
+
+	/// About 40,000 fictional customers. Each customer buys in one country.
+	table Customer
+		lineageTag: 7ebd5f8d-e8f2-53e3-9bf9-2b97783321c6
+
+		column CustomerKey
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: fab8de3d-ba1b-5df1-a6fb-aa756666b98a
+			summarizeBy: none
+			sourceColumn: CustomerKey
+
+			annotation SummarizationSetBy = User
+
+		column 'Customer Number'
+			dataType: string
+			lineageTag: 74113263-a0c6-545d-a842-7c04f91b3c1e
+			summarizeBy: none
+			sourceColumn: Customer Number
+
+			annotation SummarizationSetBy = User
+
+		column 'Customer Name'
+			dataType: string
+			lineageTag: 3a45b704-b643-5b58-8c87-2d5de90cb107
+			summarizeBy: none
+			sourceColumn: Customer Name
+
+			annotation SummarizationSetBy = User
+
+		/// Member (loyalty programme) or Guest.
+		column Segment
+			dataType: string
+			lineageTag: 535b970d-c14b-58b9-ab5d-a96fc6e85ce4
+			summarizeBy: none
+			sourceColumn: Segment
+
+			annotation SummarizationSetBy = User
+
+		column 'First Order Date'
+			dataType: dateTime
+			formatString: Short Date
+			lineageTag: 485ac515-0bbc-5bd8-81e0-2cdce74b6c28
+			summarizeBy: none
+			sourceColumn: First Order Date
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		partition Customer = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(DataFolder & "\customers.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					    Types = Table.TransformColumnTypes(Headers, {{"CustomerKey", Int64.Type}, {"Customer Number", type text}, {"Customer Name", type text}, {"Segment", type text}, {"First Order Date", type date}}, "en-US")
+					in
+					    Types
+
+		annotation PBI_ResultType = Table
+
+	/// Fact table: one row per order line. All columns are hidden; use the measures in '!Measures'.
+	table Sales
+		lineageTag: 72a5bc87-22f7-5916-b3b5-ab49085dbb03
+
+		column 'Order ID'
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 32526b68-9e4a-58a8-98e8-1bd0789b7eca
+			summarizeBy: none
+			sourceColumn: Order ID
+
+			annotation SummarizationSetBy = User
+
+		/// Order number shown in the order details table.
+		column 'Order Number'
+			dataType: string
+			lineageTag: 7c09363d-05de-51ea-88c2-acce62a3b0c1
+			summarizeBy: none
+			sourceColumn: Order Number
+
+			annotation SummarizationSetBy = User
+
+		column 'Order Line'
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 6f8bfd70-1467-5d93-82c3-e33e49daa020
+			summarizeBy: none
+			sourceColumn: Order Line
+
+			annotation SummarizationSetBy = User
+
+		column 'Order Date'
+			dataType: dateTime
+			isHidden
+			formatString: Short Date
+			lineageTag: 34e4f3ca-114f-5641-a5c7-30260865c26e
+			summarizeBy: none
+			sourceColumn: Order Date
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column CustomerKey
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 86adc289-fa05-5ba0-b919-cf67ca1091bf
+			summarizeBy: none
+			sourceColumn: CustomerKey
+
+			annotation SummarizationSetBy = User
+
+		column ProductKey
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: a4655bc9-d2a1-548a-b48f-fd1aa44296d2
+			summarizeBy: none
+			sourceColumn: ProductKey
+
+			annotation SummarizationSetBy = User
+
+		column CountryKey
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 17838e35-1512-5a42-9791-fe221935d309
+			summarizeBy: none
+			sourceColumn: CountryKey
+
+			annotation SummarizationSetBy = User
+
+		column ChannelKey
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 8e86a5a3-54d4-57f2-9eae-905432df10a2
+			summarizeBy: none
+			sourceColumn: ChannelKey
+
+			annotation SummarizationSetBy = User
+
+		column Quantity
+			dataType: int64
+			isHidden
+			formatString: #,0
+			lineageTag: 251737c5-c0d2-5c6a-801e-07fe57d0662a
+			summarizeBy: none
+			sourceColumn: Quantity
+
+			annotation SummarizationSetBy = User
+
+		column 'Unit Price'
+			dataType: double
+			isHidden
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			lineageTag: b91fc698-fe05-5ba5-8a14-9a974b8215e9
+			summarizeBy: none
+			sourceColumn: Unit Price
+
+			annotation SummarizationSetBy = User
+
+		column 'Gross Amount'
+			dataType: double
+			isHidden
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			lineageTag: 5922cd99-4307-588e-a1cd-ff6a86281f25
+			summarizeBy: none
+			sourceColumn: Gross Amount
+
+			annotation SummarizationSetBy = User
+
+		column 'Discount Amount'
+			dataType: double
+			isHidden
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			lineageTag: 2ffec97f-53e0-5adc-aacd-07923c3bfa81
+			summarizeBy: none
+			sourceColumn: Discount Amount
+
+			annotation SummarizationSetBy = User
+
+		column 'Sales Amount'
+			dataType: double
+			isHidden
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			lineageTag: 315874ad-01d4-56a1-a4a6-ccb8e4817686
+			summarizeBy: none
+			sourceColumn: Sales Amount
+
+			annotation SummarizationSetBy = User
+
+		column 'Cost Amount'
+			dataType: double
+			isHidden
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			lineageTag: 7a8271fb-9f6d-5818-9afc-1f29401fa586
+			summarizeBy: none
+			sourceColumn: Cost Amount
+
+			annotation SummarizationSetBy = User
+
+		partition Sales = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(DataFolder & "\sales.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					    Types = Table.TransformColumnTypes(Headers, {{"Order ID", Int64.Type}, {"Order Number", type text}, {"Order Line", Int64.Type}, {"Order Date", type date}, {"CustomerKey", Int64.Type}, {"ProductKey", Int64.Type}, {"CountryKey", Int64.Type}, {"ChannelKey", Int64.Type}, {"Quantity", Int64.Type}, {"Unit Price", type number}, {"Gross Amount", type number}, {"Discount Amount", type number}, {"Sales Amount", type number}, {"Cost Amount", type number}}, "en-US")
+					in
+					    Types
+
+		annotation PBI_ResultType = Table
+
+	/// All measures of the report, grouped in display folders from base KPIs to title text.
+	table '!Measures'
+		lineageTag: 5361b5cd-ee08-59d7-bbcd-9f0940d44305
+
+		/// Net sales after discounts.
+		measure Revenue = SUM ( Sales[Sales Amount] )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 1 Base
+			lineageTag: a779cc53-1701-5eec-abdc-86b09c7f51d6
+
+		/// Sales at list price, before discounts.
+		measure 'Gross Sales' = SUM ( Sales[Gross Amount] )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 1 Base
+			lineageTag: ce5bca9a-8b04-54b6-89c5-45285f178d18
+
+		/// Total discount given.
+		measure Discount = SUM ( Sales[Discount Amount] )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 1 Base
+			lineageTag: 36602fe1-08d6-52bb-aa22-0108db0ca32f
+
+		/// Cost of goods sold.
+		measure Cost = SUM ( Sales[Cost Amount] )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 1 Base
+			lineageTag: 78116343-32ff-57f3-9411-c128748cbe33
+
+		/// Revenue minus cost.
+		measure 'Gross Profit' = [Revenue] - [Cost]
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 1 Base
+			lineageTag: f9a45c5a-1959-5423-9f35-0d0953e8300e
+
+		/// Gross profit as a share of revenue.
+		measure 'Gross Margin %' = DIVIDE ( [Gross Profit], [Revenue] )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 1 Base
+			lineageTag: 9445eb73-d685-5db9-93e9-6d628bdc3624
+
+		/// Number of distinct orders.
+		measure Orders = DISTINCTCOUNT ( Sales[Order ID] )
+			formatString: #,0
+			displayFolder: 1 Base
+			lineageTag: ca817ee5-a263-5bef-b052-f950aa998fc0
+
+		/// Units sold.
+		measure Units = SUM ( Sales[Quantity] )
+			formatString: #,0
+			displayFolder: 1 Base
+			lineageTag: 2813a632-a776-51ab-ab87-ac54057899ff
+
+		/// Revenue per order (AOV).
+		measure 'Avg Order Value' = DIVIDE ( [Revenue], [Orders] )
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: 1 Base
+			lineageTag: e663cee4-e027-59a2-971e-9e85e6b0525a
+
+		/// Average units in one order.
+		measure 'Units per Order' = DIVIDE ( [Units], [Orders] )
+			formatString: 0.00
+			displayFolder: 1 Base
+			lineageTag: cd6dff7f-9d2f-5743-b1d6-dca3063a6c7e
+
+		/// Discount as a share of gross sales.
+		measure 'Avg Discount %' = DIVIDE ( [Discount], [Gross Sales] )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 1 Base
+			lineageTag: 395e6d7e-8215-56a7-a844-b422eee1e2b2
+
+		/// Number of distinct customers who ordered.
+		measure Customers = DISTINCTCOUNT ( Sales[CustomerKey] )
+			formatString: #,0
+			displayFolder: 1 Base
+			lineageTag: 681652a8-481b-5683-a3c7-6a21e2a4f327
+
+		/// Revenue divided by customers.
+		measure 'Revenue per Customer' = DIVIDE ( [Revenue], [Customers] )
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: 1 Base
+			lineageTag: 3e6276dc-04df-5e2b-b9e9-15c7797fdcde
+
+		/// Gross sales per unit, before discount.
+		measure 'Avg Selling Price' = DIVIDE ( [Gross Sales], [Units] )
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: 1 Base
+			lineageTag: cca75e36-7dec-5e0f-81a7-4672e722b3e7
+
+		/// Revenue per calendar day in the current context.
+		measure 'Avg Daily Revenue' = DIVIDE ( [Revenue], COUNTROWS ( 'Date' ) )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 1 Base
+			lineageTag: 959c077f-ae76-58db-8c99-ad97f8e48b43
+
+		/// Revenue in the same period last year.
+		measure 'Revenue PY' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 2 Prior Year
+			lineageTag: 9f845712-a642-59a6-9817-9f5abd4fbde5
+
+		/// Revenue change vs last year.
+		measure 'Revenue YoY' = IF ( NOT ISBLANK ( [Revenue PY] ), [Revenue] - [Revenue PY] )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 2 Prior Year
+			lineageTag: 4424f147-22ba-51d4-8069-77e85a97d7a6
+
+		/// Revenue growth vs last year.
+		measure 'Revenue YoY %' = DIVIDE ( [Revenue] - [Revenue PY], [Revenue PY] )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 2 Prior Year
+			lineageTag: 344d337a-0986-5b71-acce-43a8882c53a2
+
+		/// Gross profit in the same period last year.
+		measure 'Gross Profit PY' = CALCULATE ( [Gross Profit], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 2 Prior Year
+			lineageTag: d76ce207-4e3f-5bdf-b540-e09d62968856
+
+		/// Gross profit growth vs last year.
+		measure 'Gross Profit YoY %' = DIVIDE ( [Gross Profit] - [Gross Profit PY], [Gross Profit PY] )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 2 Prior Year
+			lineageTag: 2751c091-6fbf-50f5-bc2f-f4d70f740ec0
+
+		/// Gross margin in the same period last year.
+		measure 'Gross Margin % PY' = CALCULATE ( [Gross Margin %], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 2 Prior Year
+			lineageTag: 43470eca-8813-5b53-a63f-dbd6501f0a67
+
+		/// Change in gross margin, in percentage points.
+		measure 'Gross Margin YoY pp' = IF ( NOT ISBLANK ( [Gross Margin % PY] ), ( [Gross Margin %] - [Gross Margin % PY] ) * 100 )
+			formatString: +0.0" pp";-0.0" pp";0.0" pp"
+			displayFolder: 2 Prior Year
+			lineageTag: e6f48b7a-b546-5084-a3b3-076fcd1ac785
+
+		/// Orders in the same period last year.
+		measure 'Orders PY' = CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			formatString: #,0
+			displayFolder: 2 Prior Year
+			lineageTag: 409c82a8-370a-55c7-a8aa-750ddf418571
+
+		/// Order growth vs last year.
+		measure 'Orders YoY %' = DIVIDE ( [Orders] - [Orders PY], [Orders PY] )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 2 Prior Year
+			lineageTag: 550cd0b0-14c2-5ecf-941b-2de368effb29
+
+		/// Units in the same period last year.
+		measure 'Units PY' = CALCULATE ( [Units], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			formatString: #,0
+			displayFolder: 2 Prior Year
+			lineageTag: bef8ed29-122e-5158-8318-24fece6dfea4
+
+		/// Unit growth vs last year.
+		measure 'Units YoY %' = DIVIDE ( [Units] - [Units PY], [Units PY] )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 2 Prior Year
+			lineageTag: a946878b-6c56-5627-80e2-e1fee71f2da8
+
+		/// Customers in the same period last year.
+		measure 'Customers PY' = CALCULATE ( [Customers], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			formatString: #,0
+			displayFolder: 2 Prior Year
+			lineageTag: 05621f1b-6539-549f-8d38-32b1c5403514
+
+		/// Customer growth vs last year.
+		measure 'Customers YoY %' = DIVIDE ( [Customers] - [Customers PY], [Customers PY] )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 2 Prior Year
+			lineageTag: f4ad4c4b-0a8e-5fd5-8572-b8de847c33b0
+
+		/// AOV in the same period last year.
+		measure 'Avg Order Value PY' = CALCULATE ( [Avg Order Value], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: 2 Prior Year
+			lineageTag: 3e3d212b-cb26-59ed-aa95-fb645d5194f7
+
+		/// AOV growth vs last year.
+		measure 'Avg Order Value YoY %' = DIVIDE ( [Avg Order Value] - [Avg Order Value PY], [Avg Order Value PY] )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 2 Prior Year
+			lineageTag: 18d8ffa4-6b89-50ac-8953-67ef9942aaea
+
+		/// Revenue from 1 January to the last date in context.
+		measure 'Revenue YTD' = CALCULATE ( [Revenue], DATESYTD ( 'Date'[Date] ) )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 3 Year to Date
+			lineageTag: 68fc01b2-12b7-5e5f-8153-b28a7055327e
+
+		/// Year-to-date revenue last year.
+		measure 'Revenue PY YTD' = CALCULATE ( [Revenue YTD], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 3 Year to Date
+			lineageTag: dd41af08-99fb-569e-97fb-cc4a01ebdac0
+
+		/// Year-to-date growth vs last year.
+		measure 'Revenue YTD YoY %' = DIVIDE ( [Revenue YTD] - [Revenue PY YTD], [Revenue PY YTD] )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 3 Year to Date
+			lineageTag: 474c03c3-ef2d-5089-9e71-c14aedaf5422
+
+		/// Revenue from the online channel.
+		measure 'Online Revenue' = CALCULATE ( [Revenue], KEEPFILTERS ( Channel[Channel] = "Online" ) )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 4 Channel
+			lineageTag: e1a64744-f5d1-5095-890d-98d4be1b7003
+
+		/// Revenue from retail stores.
+		measure 'Retail Revenue' = CALCULATE ( [Revenue], KEEPFILTERS ( Channel[Channel] = "Retail" ) )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 4 Channel
+			lineageTag: 93875f31-6496-576a-b829-9bc71c88fb0d
+
+		/// Online revenue as a share of total revenue.
+		measure 'Online Share %' = DIVIDE ( [Online Revenue], CALCULATE ( [Revenue], REMOVEFILTERS ( Channel ) ) )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 4 Channel
+			lineageTag: f0c094a5-d68b-55ea-964e-751ac2df7ab8
+
+		/// Online share in the same period last year.
+		measure 'Online Share % PY' = CALCULATE ( [Online Share %], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 4 Channel
+			lineageTag: 43b4e1a7-4546-5eca-a4b7-d015d4d9ea36
+
+		/// Change in online share, in percentage points.
+		measure 'Online Share YoY pp' = IF ( NOT ISBLANK ( [Online Share % PY] ), ( [Online Share %] - [Online Share % PY] ) * 100 )
+			formatString: +0.0" pp";-0.0" pp";0.0" pp"
+			displayFolder: 4 Channel
+			lineageTag: ee5bf15d-e7a5-58b5-9c1c-01785b574dab
+
+		/// Revenue from Trail Tech, the category launched in March 2024.
+		measure 'New Category Revenue' = CALCULATE ( [Revenue], KEEPFILTERS ( 'Product'[Is New Category] = "Yes" ) )
+			formatString: \$#,0;(\$#,0);\$#,0
+			displayFolder: 5 Mix
+			lineageTag: c97e78a4-31c1-50e9-8767-ea9b050e436c
+
+		/// Trail Tech revenue as a share of all revenue.
+		measure 'New Category Share %' = DIVIDE ( [New Category Revenue], CALCULATE ( [Revenue], REMOVEFILTERS ( 'Product' ) ) )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 5 Mix
+			lineageTag: e6fb660e-8d12-54ff-a649-df2004252bdc
+
+		/// Share of the revenue of everything selected on the page (for drill-down bars).
+		measure 'Revenue Share %' = DIVIDE ( [Revenue], CALCULATE ( [Revenue], ALLSELECTED () ) )
+			formatString: 0.0%;-0.0%;0.0%
+			displayFolder: 5 Mix
+			lineageTag: 84aa4cc8-56b4-50a6-829d-3d4abc52536d
+
+		/// Revenue of a month divided by the average month in the selected period. 1.00 = an average month.
+		measure 'Seasonality Index' =
+				VAR _avgMonth = CALCULATE ( AVERAGEX ( VALUES ( 'Date'[Year Month Number] ), [Revenue] ), ALLSELECTED ( 'Date' ) )
+				RETURN DIVIDE ( [Revenue], _avgMonth )
+			formatString: 0.00
+			displayFolder: 5 Mix
+			lineageTag: 36065a93-00da-5353-bab9-f9cb6688c99f
+
+		/// Text of the current geography, product and channel selection, used in titles.
+		measure 'Selected Scope' =
+				VAR _country = IF ( ISFILTERED ( Country[Country] ), SELECTEDVALUE ( Country[Country] ) )
+				VAR _region = IF ( ISFILTERED ( Country[Region] ), SELECTEDVALUE ( Country[Region] ) )
+				VAR _category = IF ( ISFILTERED ( 'Product'[Category] ), SELECTEDVALUE ( 'Product'[Category] ) )
+				VAR _product = IF ( ISFILTERED ( 'Product'[Product] ), SELECTEDVALUE ( 'Product'[Product] ) )
+				VAR _channel = IF ( ISFILTERED ( Channel[Channel] ), SELECTEDVALUE ( Channel[Channel] ) )
+				VAR _geo = COALESCE ( _country, _region, "all countries" )
+				VAR _item = COALESCE ( _product, _category )
+				RETURN
+				    _geo
+				        & IF ( NOT ISBLANK ( _item ), " · " & _item )
+				        & IF ( NOT ISBLANK ( _channel ), " · " & _channel )
+			displayFolder: 9 Titles
+			lineageTag: c08dfca2-8bb8-58b1-b983-895b5a1421b8
+
+		/// Text of the selected period (one month, one year or all years), used in titles.
+		measure 'Selected Period' =
+				VAR _year = SELECTEDVALUE ( 'Date'[Year] )
+				VAR _months = DISTINCTCOUNT ( 'Date'[Year Month Number] )
+				RETURN
+				    SWITCH (
+				        TRUE (),
+				        _months = 1, SELECTEDVALUE ( 'Date'[Month] ) & " " & _year,
+				        NOT ISBLANK ( _year ), FORMAT ( _year, "0" ),
+				        "2023–2025"
+				    )
+			displayFolder: 9 Titles
+			lineageTag: d11deac0-94e7-59a4-99c3-a3a5d6e2fc50
+
+		/// Title of the Overview page.
+		measure 'Title Overview' = "Revenue for " & [Selected Scope] & ", " & [Selected Period]
+			displayFolder: 9 Titles
+			lineageTag: fa985bf2-f9e8-5982-bb5e-9376abd772c3
+
+		/// Title of the main trend chart.
+		measure 'Title Trend' = "Monthly revenue by region vs last year · " & [Selected Scope]
+			displayFolder: 9 Titles
+			lineageTag: 4187d4d6-5b0b-56e7-9e66-a823d9237373
+
+		/// Title of the country visual.
+		measure 'Title Country' = "Revenue by country · " & [Selected Period]
+			displayFolder: 9 Titles
+			lineageTag: 46cf499b-d01e-559c-b637-15aae737749d
+
+		/// Title of the category visual.
+		measure 'Title Category' = "Revenue by category in " & [Selected Scope]
+			displayFolder: 9 Titles
+			lineageTag: 95da616f-5e7a-55c8-b9ce-8efed5acc979
+
+		/// Title of the seasonality visual.
+		measure 'Title Seasonality' = "Seasonality by month · " & [Selected Scope]
+			displayFolder: 9 Titles
+			lineageTag: 1c30c4c7-2b58-55c8-9ac0-5a5c7a483df4
+
+		/// Title of the growth visual.
+		measure 'Title Growth' = "Growth vs last year · " & [Selected Scope] & ", " & [Selected Period]
+			displayFolder: 9 Titles
+			lineageTag: 1b0a81dc-9064-5927-9279-f5f4b9ef4f53
+
+		/// Title of the online vs retail visual.
+		measure 'Title Channel' = "Online vs retail · " & [Selected Scope]
+			displayFolder: 9 Titles
+			lineageTag: 6fe48c0e-4616-5778-9d15-f078a4a195b1
+
+		/// Title of the hidden Order details drill-through page.
+		measure 'Title Order Details' = "Orders for " & [Selected Scope] & ", " & [Selected Period]
+			displayFolder: 9 Titles
+			lineageTag: 03e30a53-115a-5ddf-b9e8-86d6575f555b
+
+		column Placeholder
+			dataType: string
+			isHidden
+			lineageTag: 13d7fb9e-3b06-52c8-b152-f7a3386876b6
+			summarizeBy: none
+			sourceColumn: Placeholder
+
+			annotation SummarizationSetBy = Automatic
+
+		partition '!Measures' = m
+			mode: import
+			source =
+					let
+					    Source = #table(type table [Placeholder = text], {})
+					in
+					    Source
+
+		annotation PBI_ResultType = Table
+
+	relationship 709b2343-243d-5fe7-a9c1-602259d640ba
+		fromColumn: Sales.'Order Date'
+		toColumn: 'Date'.'Date'
+
+	relationship 1dae6f61-1927-5da5-a338-e5c44b4128ac
+		fromColumn: Sales.ProductKey
+		toColumn: Product.ProductKey
+
+	relationship ef377574-460a-5a3b-a837-24b7e2b7ec5a
+		fromColumn: Sales.CountryKey
+		toColumn: Country.CountryKey
+
+	relationship e6f8541e-726b-5e5b-8870-14d89e99b65c
+		fromColumn: Sales.CustomerKey
+		toColumn: Customer.CustomerKey
+
+	relationship 29bc6788-028c-54ae-aa81-ca783330df71
+		fromColumn: Sales.ChannelKey
+		toColumn: Channel.ChannelKey

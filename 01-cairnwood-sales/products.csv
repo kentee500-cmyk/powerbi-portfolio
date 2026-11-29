@@ -1,0 +1,49 @@
+ProductKey,Product,Category,Category Sort,SKU,List Price,Unit Cost,Launch Date,Is New Category
+1,Ridge 2P Backpacking Tent,Tents & Shelters,1,P-101,389.0,190.79,2023-01-01,No
+2,Basecamp 4P Family Tent,Tents & Shelters,1,P-102,549.0,264.15,2023-01-01,No
+3,Ultralight Solo Shelter,Tents & Shelters,1,P-103,299.0,133.05,2023-01-01,No
+4,Storm Dome 3P Tent,Tents & Shelters,1,P-104,459.0,215.0,2023-01-01,No
+5,Trail Tarp 3x3,Tents & Shelters,1,P-105,89.0,43.35,2023-01-01,No
+6,Hammock Camp Kit,Tents & Shelters,1,P-106,149.0,75.76,2023-01-01,No
+7,Cabin 6P Tent,Tents & Shelters,1,P-107,699.0,312.65,2023-01-01,No
+8,Bivy Sack Pro,Tents & Shelters,1,P-108,179.0,87.71,2023-01-01,No
+9,Summit 45L Pack,Backpacks,2,P-201,219.0,94.46,2023-01-01,No
+10,Daytrip 22L Pack,Backpacks,2,P-202,99.0,44.05,2023-01-01,No
+11,Expedition 70L Pack,Backpacks,2,P-203,329.0,136.19,2023-01-01,No
+12,Trail Runner Vest 12L,Backpacks,2,P-204,129.0,59.23,2023-01-01,No
+13,Kids Explorer 15L Pack,Backpacks,2,P-205,59.0,25.91,2023-01-01,No
+14,Travel Duffel 60L,Backpacks,2,P-206,149.0,66.2,2023-01-01,No
+15,Hydration Pack 18L,Backpacks,2,P-207,109.0,52.46,2023-01-01,No
+16,Alpine 35L Pack,Backpacks,2,P-208,189.0,87.07,2023-01-01,No
+17,Trailblazer Hiking Boot,Footwear,3,P-301,189.0,93.89,2023-01-01,No
+18,Granite Mid GTX Boot,Footwear,3,P-302,229.0,119.82,2023-01-01,No
+19,Swift Trail Runner,Footwear,3,P-303,149.0,79.49,2023-01-01,No
+20,Approach Shoe,Footwear,3,P-304,159.0,86.64,2023-01-01,No
+21,Winter Insulated Boot,Footwear,3,P-305,249.0,130.2,2023-01-01,No
+22,Camp Sandal,Footwear,3,P-306,69.0,33.2,2023-01-01,No
+23,Kids Hiking Shoe,Footwear,3,P-307,79.0,42.82,2023-01-01,No
+24,Merino Hiking Socks 3-Pack,Footwear,3,P-308,45.0,23.49,2023-01-01,No
+25,Down Puffer Jacket,Apparel,4,P-401,279.0,109.57,2023-01-01,No
+26,Waterproof Shell Jacket,Apparel,4,P-402,249.0,92.86,2023-01-01,No
+27,Fleece Midlayer,Apparel,4,P-403,119.0,50.56,2023-01-01,No
+28,Merino Base Layer Top,Apparel,4,P-404,89.0,37.8,2023-01-01,No
+29,Convertible Hiking Pants,Apparel,4,P-405,99.0,36.2,2023-01-01,No
+30,Sun Hoodie UPF50,Apparel,4,P-406,69.0,26.8,2023-01-01,No
+31,Insulated Ski Pants,Apparel,4,P-407,199.0,73.94,2023-01-01,No
+32,Trail Shorts,Apparel,4,P-408,59.0,25.41,2023-01-01,No
+33,3-Season Sleeping Bag,Camp Kitchen & Sleep,5,P-501,219.0,115.13,2023-01-01,No
+34,Self-Inflating Mat,Camp Kitchen & Sleep,5,P-502,99.0,50.32,2023-01-01,No
+35,Backpacking Stove,Camp Kitchen & Sleep,5,P-503,79.0,36.99,2023-01-01,No
+36,Titanium Cook Set,Camp Kitchen & Sleep,5,P-504,89.0,44.69,2023-01-01,No
+37,Camp Chair,Camp Kitchen & Sleep,5,P-505,69.0,36.87,2023-01-01,No
+38,Cooler 45L,Camp Kitchen & Sleep,5,P-506,249.0,132.33,2023-01-01,No
+39,Water Filter Bottle,Camp Kitchen & Sleep,5,P-507,49.0,24.15,2023-01-01,No
+40,Winter Sleeping Bag -15C,Camp Kitchen & Sleep,5,P-508,389.0,193.51,2023-01-01,No
+41,GPS Trail Watch,Trail Tech,6,P-601,349.0,212.42,2025-03-01,Yes
+42,Rechargeable Headlamp 600lm,Trail Tech,6,P-602,59.0,35.67,2025-03-01,Yes
+43,Solar Power Bank,Trail Tech,6,P-603,89.0,52.29,2025-03-01,Yes
+44,Satellite Messenger,Trail Tech,6,P-604,299.0,164.32,2025-03-01,Yes
+45,Action Camera Mount Kit,Trail Tech,6,P-605,49.0,27.8,2025-03-01,Yes
+46,Handheld GPS Navigator,Trail Tech,6,P-606,279.0,153.64,2025-03-01,Yes
+47,Lantern Speaker,Trail Tech,6,P-607,79.0,44.86,2025-03-01,Yes
+48,Smart Trekking Poles,Trail Tech,6,P-608,159.0,89.0,2025-03-01,Yes

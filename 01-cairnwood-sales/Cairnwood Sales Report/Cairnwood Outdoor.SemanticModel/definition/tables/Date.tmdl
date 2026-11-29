@@ -1,0 +1,174 @@
+/// Calendar 2023-2026, one row per day (2023 is history for last-year comparisons). Marked as the date table.
+table Date
+	lineageTag: fcacdb99-7b29-5e7f-98ce-6a10947c5680
+	dataCategory: Time
+
+	/// Calendar day. Key of the date table.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: ae2ae090-a048-5e54-91a4-67f670684dc4
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 1e7e7223-0580-5045-9c19-cfa4d6386bc2
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: string
+		lineageTag: 835e2b47-c620-53fe-b6f4-392eda41944a
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = User
+
+	column 'Year Quarter'
+		dataType: string
+		lineageTag: 0066c0d3-f9cc-5f5c-bdab-b6aad0d1bbef
+		summarizeBy: none
+		sourceColumn: Year Quarter
+		sortByColumn: 'Year Quarter Number'
+
+		annotation SummarizationSetBy = User
+
+	column 'Year Quarter Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d8b6faee-a68a-5ad1-92c3-db7fb7a465ec
+		summarizeBy: none
+		sourceColumn: Year Quarter Number
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6e0dc35f-c1aa-5da5-915c-930791da50ba
+		summarizeBy: none
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		dataType: string
+		lineageTag: 045312a4-c435-538d-babe-f4f8d1b32363
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Short'
+		dataType: string
+		lineageTag: 3f4166b9-023a-5232-89b8-5422069c0e97
+		summarizeBy: none
+		sourceColumn: Month Short
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = User
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: 422086f6-dea2-5e38-8ff9-d1f26296865c
+		summarizeBy: none
+		sourceColumn: Year Month
+		sortByColumn: 'Year Month Number'
+
+		annotation SummarizationSetBy = User
+
+	column 'Year Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 39e95f87-72e1-5a08-8742-01baea0b8b13
+		summarizeBy: none
+		sourceColumn: Year Month Number
+
+		annotation SummarizationSetBy = User
+
+	column 'Week of Year'
+		dataType: int64
+		formatString: 0
+		lineageTag: b6515495-394a-5c3c-8da7-c677e62d3b52
+		summarizeBy: none
+		sourceColumn: Week of Year
+
+		annotation SummarizationSetBy = User
+
+	column 'Day of Month'
+		dataType: int64
+		formatString: 0
+		lineageTag: 292f7eeb-0972-5bc0-8bcc-4cf877b5f959
+		summarizeBy: none
+		sourceColumn: Day of Month
+
+		annotation SummarizationSetBy = User
+
+	column 'Weekday Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 708bd664-c414-5fed-8f07-c5fd87e0296d
+		summarizeBy: none
+		sourceColumn: Weekday Number
+
+		annotation SummarizationSetBy = User
+
+	column Weekday
+		dataType: string
+		lineageTag: 0b50d892-4c4e-5be6-9d5c-b151c36ced68
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: 'Weekday Number'
+
+		annotation SummarizationSetBy = User
+
+	column 'Weekday Short'
+		dataType: string
+		lineageTag: 9e515b29-f480-5549-b617-f35314b46c22
+		summarizeBy: none
+		sourceColumn: Weekday Short
+		sortByColumn: 'Weekday Number'
+
+		annotation SummarizationSetBy = User
+
+	column 'Is Weekend'
+		dataType: string
+		lineageTag: fbe2f24d-4004-5bee-b870-9771bfe84803
+		summarizeBy: none
+		sourceColumn: Is Weekend
+
+		annotation SummarizationSetBy = User
+
+	/// Yes for Black Friday through Cyber Monday.
+	column 'Is Black Friday Weekend'
+		dataType: string
+		lineageTag: 792479b4-74da-54d8-9e93-ddacb058354b
+		summarizeBy: none
+		sourceColumn: Is Black Friday Weekend
+
+		annotation SummarizationSetBy = User
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\calendar.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"Date", type date}, {"Year", Int64.Type}, {"Quarter", type text}, {"Year Quarter", type text}, {"Year Quarter Number", Int64.Type}, {"Month Number", Int64.Type}, {"Month", type text}, {"Month Short", type text}, {"Year Month", type text}, {"Year Month Number", Int64.Type}, {"Week of Year", Int64.Type}, {"Day of Month", Int64.Type}, {"Weekday Number", Int64.Type}, {"Weekday", type text}, {"Weekday Short", type text}, {"Is Weekend", type text}, {"Is Black Friday Weekend", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

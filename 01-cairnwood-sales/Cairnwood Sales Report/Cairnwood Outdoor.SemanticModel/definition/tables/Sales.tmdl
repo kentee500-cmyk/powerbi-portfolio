@@ -1,0 +1,155 @@
+/// Fact table: one row per order line. All columns are hidden; use the measures in '!Measures'.
+table Sales
+	lineageTag: ee2badbb-03d3-5b9f-ad33-9fca3daf30a8
+
+	column 'Order ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 850dab78-3fb3-5799-978d-5915483e46aa
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = User
+
+	/// Order number shown in the order details table.
+	column 'Order Number'
+		dataType: string
+		lineageTag: 47dc8f0c-2151-5b5b-b9cc-5cfa962a789b
+		summarizeBy: none
+		sourceColumn: Order Number
+
+		annotation SummarizationSetBy = User
+
+	column 'Order Line'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8f89fdea-866c-58c5-981c-d3983c737dd8
+		summarizeBy: none
+		sourceColumn: Order Line
+
+		annotation SummarizationSetBy = User
+
+	column 'Order Date'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 2cd07c2b-3c12-5e9e-b431-c68b30caad2d
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CustomerKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c782271e-5e0f-5b6e-a9ff-3e12575124a0
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+		annotation SummarizationSetBy = User
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b49fef50-a157-543e-a696-e150be068575
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = User
+
+	column CountryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4013c467-b958-55ca-9018-e82d141f53b5
+		summarizeBy: none
+		sourceColumn: CountryKey
+
+		annotation SummarizationSetBy = User
+
+	column ChannelKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 07e48b1e-2fa0-5fa6-a40d-069e933f6511
+		summarizeBy: none
+		sourceColumn: ChannelKey
+
+		annotation SummarizationSetBy = User
+
+	column Quantity
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 0b04eb69-1eec-5ca4-8d26-caff08d59c2c
+		summarizeBy: none
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = User
+
+	column 'Unit Price'
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 09b09a36-362f-5bc0-8f60-f1bcf80622e2
+		summarizeBy: none
+		sourceColumn: Unit Price
+
+		annotation SummarizationSetBy = User
+
+	column 'Gross Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 86d4602f-6cd7-5afe-948b-fa198dd939e1
+		summarizeBy: none
+		sourceColumn: Gross Amount
+
+		annotation SummarizationSetBy = User
+
+	column 'Discount Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: b82c09ee-a3d2-5c8d-a632-74db4088bcd7
+		summarizeBy: none
+		sourceColumn: Discount Amount
+
+		annotation SummarizationSetBy = User
+
+	column 'Sales Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 515258c6-3db7-5f2a-94bb-b4d279130a20
+		summarizeBy: none
+		sourceColumn: Sales Amount
+
+		annotation SummarizationSetBy = User
+
+	column 'Cost Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: bd90aa12-c5c2-5a22-a9fc-da7992bfbe6f
+		summarizeBy: none
+		sourceColumn: Cost Amount
+
+		annotation SummarizationSetBy = User
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\sales.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"Order ID", Int64.Type}, {"Order Number", type text}, {"Order Line", Int64.Type}, {"Order Date", type date}, {"CustomerKey", Int64.Type}, {"ProductKey", Int64.Type}, {"CountryKey", Int64.Type}, {"ChannelKey", Int64.Type}, {"Quantity", Int64.Type}, {"Unit Price", type number}, {"Gross Amount", type number}, {"Discount Amount", type number}, {"Sales Amount", type number}, {"Cost Amount", type number}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

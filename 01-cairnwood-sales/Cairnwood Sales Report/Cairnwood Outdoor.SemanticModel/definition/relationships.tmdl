@@ -1,0 +1,20 @@
+relationship 698ce8c5-4417-5361-ac01-294c5b5a7438
+	fromColumn: Sales.'Order Date'
+	toColumn: Date.Date
+
+relationship 4ea87c71-7b35-53fc-9f9e-4764dcab5f7b
+	fromColumn: Sales.ProductKey
+	toColumn: Product.ProductKey
+
+relationship 44efa857-770b-5526-bb1f-6d8d26d910ff
+	fromColumn: Sales.CountryKey
+	toColumn: Country.CountryKey
+
+relationship a8cff82d-1449-5eb3-bddb-201179648287
+	fromColumn: Sales.CustomerKey
+	toColumn: Customer.CustomerKey
+
+relationship 9943142e-de16-5a7a-90cb-fe2d8c1d08c2
+	fromColumn: Sales.ChannelKey
+	toColumn: Channel.ChannelKey
+

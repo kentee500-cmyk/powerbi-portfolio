@@ -1,0 +1,60 @@
+/// About 56,000 fictional customers. Each customer buys in one country.
+table Customer
+	lineageTag: 37a3cb44-fb06-56d5-91b4-cb5289cc2df0
+
+	column CustomerKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a3e93c50-dfcd-5ea6-b7c6-540d84af00b3
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer Number'
+		dataType: string
+		lineageTag: 1efc2f74-03f4-5a84-9033-75084964d0b6
+		summarizeBy: none
+		sourceColumn: Customer Number
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer Name'
+		dataType: string
+		lineageTag: 2985c6cb-3b28-5892-8711-81f63fe5be4d
+		summarizeBy: none
+		sourceColumn: Customer Name
+
+		annotation SummarizationSetBy = User
+
+	/// Member (loyalty programme) or Guest.
+	column Segment
+		dataType: string
+		lineageTag: d87052c6-795a-5488-9c1c-5da55f2efeb8
+		summarizeBy: none
+		sourceColumn: Segment
+
+		annotation SummarizationSetBy = User
+
+	column 'First Order Date'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 326f2855-7770-526d-a621-95cb5d9d3c65
+		summarizeBy: none
+		sourceColumn: First Order Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\customers.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"CustomerKey", Int64.Type}, {"Customer Number", type text}, {"Customer Name", type text}, {"Segment", type text}, {"First Order Date", type date}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

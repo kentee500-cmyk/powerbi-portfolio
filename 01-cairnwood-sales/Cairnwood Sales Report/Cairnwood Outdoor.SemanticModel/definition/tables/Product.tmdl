@@ -1,0 +1,97 @@
+/// 48 products in 6 categories. Trail Tech launched 1 Mar 2025.
+table Product
+	lineageTag: 59faac6f-5a18-5c5d-938c-4e0a1a7af1ad
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0212873c-f8b2-5a37-86c3-e963cf7b5010
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = User
+
+	column Product
+		dataType: string
+		lineageTag: c517d7c7-c76d-5180-a9ba-9cb16fde5c7b
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		lineageTag: d90cce3c-1d5e-51fc-8c22-9afd5d07cf35
+		summarizeBy: none
+		sourceColumn: Category
+		sortByColumn: 'Category Sort'
+
+		annotation SummarizationSetBy = User
+
+	column 'Category Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3255f082-3795-52a4-9487-84d02d128723
+		summarizeBy: none
+		sourceColumn: Category Sort
+
+		annotation SummarizationSetBy = User
+
+	column SKU
+		dataType: string
+		lineageTag: b7e33728-1591-5fba-a35c-1633f2b4bae2
+		summarizeBy: none
+		sourceColumn: SKU
+
+		annotation SummarizationSetBy = User
+
+	column 'List Price'
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: a2fbb302-f854-5b87-9b7d-a02e724554fa
+		summarizeBy: none
+		sourceColumn: List Price
+
+		annotation SummarizationSetBy = User
+
+	column 'Unit Cost'
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 3b5a3d44-251b-5e52-9fdf-b21f601bc834
+		summarizeBy: none
+		sourceColumn: Unit Cost
+
+		annotation SummarizationSetBy = User
+
+	column 'Launch Date'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 940676c7-581f-5596-8da0-2349d0a13122
+		summarizeBy: none
+		sourceColumn: Launch Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Is New Category'
+		dataType: string
+		lineageTag: b39cc083-35dd-54ee-9fbd-16c30517c8ec
+		summarizeBy: none
+		sourceColumn: Is New Category
+
+		annotation SummarizationSetBy = User
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\products.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"ProductKey", Int64.Type}, {"Product", type text}, {"Category", type text}, {"Category Sort", Int64.Type}, {"SKU", type text}, {"List Price", type number}, {"Unit Cost", type number}, {"Launch Date", type date}, {"Is New Category", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
