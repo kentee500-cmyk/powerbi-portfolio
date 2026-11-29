@@ -1,0 +1,265 @@
+/// All measures of the report, grouped in display folders.
+table _Measures
+	lineageTag: ee2ceccc-6da9-5b46-b9ae-d073235cd739
+
+	/// Net revenue.
+	measure Revenue = SUM ( fact_sales[revenue] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Revenue
+		lineageTag: b6504a5b-1870-57da-9b1d-65708d402cce
+
+	/// Cost of sales.
+	measure Cost = SUM ( fact_sales[cost] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Revenue
+		lineageTag: 6775a750-1c7a-57e3-9fe8-87d3678b2d4d
+
+	/// Revenue minus cost.
+	measure 'Gross Margin' = [Revenue] - [Cost]
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Revenue
+		lineageTag: 96a5d1a8-6c28-5f0b-9ca4-e5b647ab2f81
+
+	/// Gross margin as a share of revenue.
+	measure 'Gross Margin %' = DIVIDE ( [Gross Margin], [Revenue] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Revenue
+		lineageTag: 98b1af01-e26b-5f26-ab30-56f76f7f9ba0
+
+	/// Revenue in the same period last year.
+	measure 'Revenue LY' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Revenue
+		lineageTag: 6f56c127-71f9-5e03-bb8b-b01b8ed23da6
+
+	/// Revenue growth vs last year.
+	measure 'Revenue YoY %' = DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Revenue
+		lineageTag: 008b7976-280d-53b1-9cad-2672449775b3
+
+	/// Year-to-date revenue.
+	measure 'Revenue YTD' = TOTALYTD ( [Revenue], dim_date[date] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Revenue
+		lineageTag: 47ac37b5-6acc-5e40-80ff-bf99d7060228
+
+	/// Revenue target.
+	measure Target = SUM ( fact_targets[revenue_target] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Revenue
+		lineageTag: 27efb5f5-0e4c-5591-9e75-d6d133d98b57
+
+	/// Revenue as a share of target.
+	measure 'Target Attainment %' = DIVIDE ( [Revenue], [Target] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Revenue
+		lineageTag: 983692dc-49dc-58b7-ad17-af9d033cf149
+
+	/// Average discount per order line.
+	measure 'Avg Discount %' = AVERAGE ( fact_sales[discount_pct] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Revenue
+		lineageTag: 49cffca0-32d7-587b-a1c8-61b03f595aab
+
+	/// Bar colour by product category.
+	measure 'Category Color' = SWITCH ( SELECTEDVALUE ( dim_product[product_category] ), "Software", "#6E56CF", "Services", "#2FA39A", "#E8A33D" )
+		displayFolder: 1 Revenue
+		lineageTag: 026183dc-9463-56c3-b366-8e2d15e905aa
+
+	/// Green at or above target, red below.
+	measure 'Attainment Color' = IF ( [Target Attainment %] >= 1, "#107C10", "#C4314B" )
+		displayFolder: 1 Revenue
+		lineageTag: 03cdb61e-5604-5f65-9c0b-b1a59975ab69
+
+	/// Customers with a subscription.
+	measure Customers = COUNTROWS ( fact_subscriptions )
+		formatString: #,0
+		displayFolder: 2 Retention
+		lineageTag: 4fab94e7-cc1d-5d05-8df1-23c856cf4eeb
+
+	/// Customers still subscribed.
+	measure 'Active Customers' = CALCULATE ( [Customers], fact_subscriptions[status] = "Active" )
+		formatString: #,0
+		displayFolder: 2 Retention
+		lineageTag: 0a4169b1-c8d7-57eb-b1b1-22c54544fc3e
+
+	/// Customers who cancelled.
+	measure 'Churned Customers' = CALCULATE ( [Customers], fact_subscriptions[status] = "Churned" )
+		formatString: #,0
+		displayFolder: 2 Retention
+		lineageTag: 7bea8c02-db5d-56f5-9416-9cb2bd1057d0
+
+	/// Churned as a share of all customers.
+	measure 'Churn Rate' = DIVIDE ( [Churned Customers], [Customers] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Retention
+		lineageTag: 8abd84f0-c7aa-5800-86b3-2f467d22d3b9
+
+	/// Monthly recurring revenue from active customers.
+	measure 'Active MRR' = CALCULATE ( SUM ( fact_subscriptions[monthly_fee] ), fact_subscriptions[status] = "Active" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Retention
+		lineageTag: 2a99dc1d-8c93-56a5-8bde-4f493df8fcd1
+
+	/// Monthly recurring revenue lost to churn.
+	measure 'Lost MRR' = CALCULATE ( SUM ( fact_subscriptions[monthly_fee] ), fact_subscriptions[status] = "Churned" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Retention
+		lineageTag: 8953748b-75ac-5331-817c-9e5759a818c8
+
+	/// Customers who started at least 3 months before the snapshot.
+	measure 'Eligible at 3 Months' =
+			COUNTROWS (
+			    FILTER (
+			        fact_subscriptions,
+			        fact_subscriptions[start_date] <= EDATE ( DATE ( 2025, 12, 31 ), -3 )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 2 Retention
+		lineageTag: e2786194-1be9-5db8-9b98-100e4f715c9d
+
+	/// Eligible customers still subscribed 3 months after starting.
+	measure 'Retained at 3 Months' =
+			COUNTROWS (
+			    FILTER (
+			        fact_subscriptions,
+			        fact_subscriptions[start_date] <= EDATE ( DATE ( 2025, 12, 31 ), -3 )
+			            && (
+			                ISBLANK ( fact_subscriptions[end_date] )
+			                    || fact_subscriptions[end_date] > EDATE ( fact_subscriptions[start_date], 3 )
+			            )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 2 Retention
+		lineageTag: 8ea82382-52de-5fb8-8288-28536e2c49e3
+
+	/// Share of eligible customers retained at 3 months.
+	measure 'Retention M3' = DIVIDE ( [Retained at 3 Months], [Eligible at 3 Months] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Retention
+		lineageTag: b1143326-c9f0-57c9-b954-855dbe517e36
+
+	/// Customers who started at least 6 months before the snapshot.
+	measure 'Eligible at 6 Months' =
+			COUNTROWS (
+			    FILTER (
+			        fact_subscriptions,
+			        fact_subscriptions[start_date] <= EDATE ( DATE ( 2025, 12, 31 ), -6 )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 2 Retention
+		lineageTag: d07bbe89-161e-58dc-a0ca-3273f17abfe9
+
+	/// Eligible customers still subscribed 6 months after starting.
+	measure 'Retained at 6 Months' =
+			COUNTROWS (
+			    FILTER (
+			        fact_subscriptions,
+			        fact_subscriptions[start_date] <= EDATE ( DATE ( 2025, 12, 31 ), -6 )
+			            && (
+			                ISBLANK ( fact_subscriptions[end_date] )
+			                    || fact_subscriptions[end_date] > EDATE ( fact_subscriptions[start_date], 6 )
+			            )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 2 Retention
+		lineageTag: 5a5e017c-e3fc-54c1-95f8-6b095bd084c3
+
+	/// Share of eligible customers retained at 6 months.
+	measure 'Retention M6' = DIVIDE ( [Retained at 6 Months], [Eligible at 6 Months] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Retention
+		lineageTag: 4866add1-4cdb-527c-a1d8-fe374e33eb5c
+
+	/// Customers who started at least 9 months before the snapshot.
+	measure 'Eligible at 9 Months' =
+			COUNTROWS (
+			    FILTER (
+			        fact_subscriptions,
+			        fact_subscriptions[start_date] <= EDATE ( DATE ( 2025, 12, 31 ), -9 )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 2 Retention
+		lineageTag: 740c05c2-3a7d-537b-bfa8-718c0ed87811
+
+	/// Eligible customers still subscribed 9 months after starting.
+	measure 'Retained at 9 Months' =
+			COUNTROWS (
+			    FILTER (
+			        fact_subscriptions,
+			        fact_subscriptions[start_date] <= EDATE ( DATE ( 2025, 12, 31 ), -9 )
+			            && (
+			                ISBLANK ( fact_subscriptions[end_date] )
+			                    || fact_subscriptions[end_date] > EDATE ( fact_subscriptions[start_date], 9 )
+			            )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 2 Retention
+		lineageTag: 5f9e0f66-9ed4-5a3a-b087-631d88e81aca
+
+	/// Share of eligible customers retained at 9 months.
+	measure 'Retention M9' = DIVIDE ( [Retained at 9 Months], [Eligible at 9 Months] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Retention
+		lineageTag: 9ad48239-c96e-5806-96ed-a711b81d0f81
+
+	/// Customers who started at least 12 months before the snapshot.
+	measure 'Eligible at 12 Months' =
+			COUNTROWS (
+			    FILTER (
+			        fact_subscriptions,
+			        fact_subscriptions[start_date] <= EDATE ( DATE ( 2025, 12, 31 ), -12 )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 2 Retention
+		lineageTag: 18dc804e-516e-5771-a864-3289b273589e
+
+	/// Eligible customers still subscribed 12 months after starting.
+	measure 'Retained at 12 Months' =
+			COUNTROWS (
+			    FILTER (
+			        fact_subscriptions,
+			        fact_subscriptions[start_date] <= EDATE ( DATE ( 2025, 12, 31 ), -12 )
+			            && (
+			                ISBLANK ( fact_subscriptions[end_date] )
+			                    || fact_subscriptions[end_date] > EDATE ( fact_subscriptions[start_date], 12 )
+			            )
+			    )
+			)
+		formatString: #,0
+		displayFolder: 2 Retention
+		lineageTag: 30a46ea5-168f-5d4b-944f-34197cd9952c
+
+	/// Share of eligible customers retained at 12 months.
+	measure 'Retention M12' = DIVIDE ( [Retained at 12 Months], [Eligible at 12 Months] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Retention
+		lineageTag: ac65ae8d-6ae0-5fde-ad81-b38055fea00f
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: ec4db0ee-56a0-5c80-aee1-9163af2d2c5d
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

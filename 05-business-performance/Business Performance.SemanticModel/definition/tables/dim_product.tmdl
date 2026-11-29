@@ -1,0 +1,59 @@
+/// 8 products in 3 categories.
+table dim_product
+	lineageTag: 3d5b4029-0d98-53f2-825b-0471ce981726
+
+	column product_id
+		dataType: string
+		isHidden
+		lineageTag: 6a7c1304-6fac-5b8a-a264-26d8c3c82e57
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = User
+
+	column product_name
+		dataType: string
+		lineageTag: 007143cb-e01a-5477-a164-9de56d7f3ac9
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = User
+
+	column product_category
+		dataType: string
+		lineageTag: aa3c2276-96f5-528a-860c-2bd5e98ad595
+		summarizeBy: none
+		sourceColumn: product_category
+
+		annotation SummarizationSetBy = User
+
+	column unit_price
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: dc2abb4e-55b2-58a4-ab9f-9def2ad2f70b
+		summarizeBy: none
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = User
+
+	column unit_cost
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 9603352e-f5d9-59fe-8169-f18e809615d2
+		summarizeBy: none
+		sourceColumn: unit_cost
+
+		annotation SummarizationSetBy = User
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_product.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"product_id", type text}, {"product_name", type text}, {"product_category", type text}, {"unit_price", Int64.Type}, {"unit_cost", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

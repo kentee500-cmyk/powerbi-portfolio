@@ -1,0 +1,96 @@
+/// 18,000 orders in 2024–2025.
+table fact_sales
+	lineageTag: c3c534bb-ff81-5115-9423-f9e93d599ca0
+
+	column order_id
+		dataType: string
+		lineageTag: 46b2f222-c807-56fc-8596-4403d163fc4b
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column order_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: bd03aec8-5fd7-5fc3-ba55-fb03e1bb4c40
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: fcb247b6-d649-573f-ae7f-166dc7d29b70
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column product_id
+		dataType: string
+		isHidden
+		lineageTag: 770831a1-d4cb-52fa-b6ac-7c1c64464c3a
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = User
+
+	column units
+		dataType: int64
+		formatString: 0
+		lineageTag: c3109ffd-fc8a-5f1f-85a1-057c8a06d340
+		summarizeBy: none
+		sourceColumn: units
+
+		annotation SummarizationSetBy = User
+
+	column discount_pct
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 1b2e5ac8-15c5-500b-b3ee-e6caa941ca4a
+		summarizeBy: none
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = User
+
+	column revenue
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 28fcfd86-3fd5-57bd-9aaf-d1d95debd38c
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = User
+
+	column cost
+		dataType: int64
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 19e66a5a-57e0-503a-8d93-9fc8a399317c
+		summarizeBy: none
+		sourceColumn: cost
+
+		annotation SummarizationSetBy = User
+
+	column region_name
+		dataType: string
+		isHidden
+		lineageTag: 8aebbc78-915e-5f46-ab59-40eff4bac531
+		summarizeBy: none
+		sourceColumn: region_name
+
+		annotation SummarizationSetBy = User
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_sales.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"order_id", type text}, {"order_date", type date}, {"customer_id", type text}, {"product_id", type text}, {"units", Int64.Type}, {"discount_pct", type number}, {"revenue", type number}, {"cost", Int64.Type}, {"region_name", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

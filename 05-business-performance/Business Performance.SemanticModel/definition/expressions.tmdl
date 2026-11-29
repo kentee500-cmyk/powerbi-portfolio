@@ -1,0 +1,6 @@
+/// Folder with the CSV files. Change it if you move the data, then refresh.
+expression DataFolder = "C:\Users\taiwo\OneDrive\Desktop\Power BI\Portfolio Reports\data\4_business_performance" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 28737c6e-42d3-55d0-9a23-5865dff94bee
+
+	annotation PBI_ResultType = Text
+

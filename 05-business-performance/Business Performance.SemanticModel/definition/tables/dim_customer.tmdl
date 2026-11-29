@@ -1,0 +1,50 @@
+/// 1,500 customers with segment and signup date.
+table dim_customer
+	lineageTag: 4b4bcb72-7218-5836-9a9e-804d6a2496ce
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 358b21b7-2798-5e35-a413-c91db907c7ef
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column segment
+		dataType: string
+		lineageTag: 5cf18b3d-59a6-576a-be7b-634dba87b474
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = User
+
+	column region_name
+		dataType: string
+		lineageTag: 8b038094-f587-51c9-838e-c092a93a3654
+		summarizeBy: none
+		sourceColumn: region_name
+
+		annotation SummarizationSetBy = User
+
+	column signup_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 5678f99b-09d0-50ab-a955-8178b93bae0f
+		summarizeBy: none
+		sourceColumn: signup_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_customer.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Types = Table.TransformColumnTypes(Headers, {{"customer_id", type text}, {"segment", type text}, {"region_name", type text}, {"signup_date", type date}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
