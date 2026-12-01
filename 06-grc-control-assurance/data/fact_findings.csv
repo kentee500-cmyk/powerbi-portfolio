@@ -1,0 +1,87 @@
+finding_id,source,severity,control_id,owner_team,opened_date,due_date,closed_date
+F-073,External audit (SOC 2),High,CHG-01,IT Operations,2025-01-04,2025-03-05,2025-03-28
+F-016,External audit (SOC 2),Low,IAM-03,IAM,2025-01-05,2025-05-05,2025-05-20
+F-014,Control testing,Medium,SEC-06,Infrastructure,2025-01-09,2025-04-09,2025-05-15
+F-085,External audit (SOC 2),Medium,OPS-03,Infrastructure,2025-01-09,2025-04-09,2025-03-31
+F-021,Control testing,Low,OPS-04,Infrastructure,2025-01-10,2025-05-10,2025-03-08
+F-064,External audit (SOC 2),Medium,OPS-05,IT Operations,2025-01-13,2025-04-13,2025-02-27
+F-063,External audit (SOC 2),High,OPS-01,IT Operations,2025-01-16,2025-03-17,2025-04-13
+F-035,Control testing,Critical,TPR-01,Vendor Management,2025-01-17,2025-02-16,2025-02-02
+F-057,Internal audit,Medium,OPS-03,Infrastructure,2025-01-17,2025-04-17,2025-05-11
+F-074,Penetration test,High,GOV-04,GRC,2025-01-17,2025-03-18,2025-02-11
+F-011,External audit (SOC 2),Medium,GOV-03,GRC,2025-01-18,2025-04-18,2025-04-26
+F-018,Control testing,High,TPR-01,Vendor Management,2025-01-26,2025-03-27,
+F-029,Control testing,Medium,SEC-07,Infrastructure,2025-01-26,2025-04-26,2025-05-23
+F-009,Control testing,Low,OPS-05,IT Operations,2025-01-29,2025-05-29,2025-06-27
+F-015,External audit (SOC 2),Medium,TPR-03,Vendor Management,2025-02-01,2025-05-02,
+F-045,Control testing,Medium,GOV-01,GRC,2025-02-04,2025-05-05,2025-03-29
+F-038,External audit (SOC 2),Medium,RES-01,Infrastructure,2025-02-06,2025-05-07,2025-04-30
+F-059,Penetration test,Critical,IAM-06,IAM,2025-02-14,2025-03-16,2025-03-10
+F-007,External audit (SOC 2),Low,GOV-03,GRC,2025-02-18,2025-06-18,2025-07-25
+F-006,Penetration test,Medium,GOV-01,GRC,2025-02-21,2025-05-22,2025-07-04
+F-020,Internal audit,High,SEC-03,Security Operations,2025-02-22,2025-04-23,2025-04-14
+F-047,Control testing,Low,CHG-01,IT Operations,2025-02-22,2025-06-22,2025-07-26
+F-022,Control testing,High,IAM-01,IAM,2025-02-25,2025-04-26,2025-05-04
+F-051,Internal audit,Medium,PHY-01,Facilities,2025-02-26,2025-05-27,2025-04-17
+F-078,Control testing,Medium,OPS-03,Infrastructure,2025-02-26,2025-05-27,2025-06-03
+F-001,Control testing,High,GOV-07,GRC,2025-02-28,2025-04-29,2025-05-25
+F-060,Internal audit,Low,CHG-03,IT Operations,2025-02-28,2025-06-28,2025-06-15
+F-071,Control testing,High,SEC-01,Security Operations,2025-02-28,2025-04-29,
+F-066,Control testing,Low,IAM-05,IAM,2025-03-01,2025-06-29,2025-06-21
+F-077,Control testing,Medium,IAM-05,IAM,2025-03-07,2025-06-05,2025-04-14
+F-017,Penetration test,High,CHG-04,Application Development,2025-03-11,2025-05-10,2025-04-17
+F-053,Internal audit,Low,TPR-02,Vendor Management,2025-03-12,2025-07-10,2025-06-24
+F-072,External audit (SOC 2),High,IAM-08,IAM,2025-03-23,2025-05-22,2025-05-15
+F-048,Internal audit,Low,OPS-04,Infrastructure,2025-03-28,2025-07-26,2025-09-06
+F-003,Control testing,Low,TPR-01,Vendor Management,2025-03-30,2025-07-28,
+F-070,Control testing,Medium,CHG-04,Application Development,2025-04-04,2025-07-03,2025-05-26
+F-005,Internal audit,High,GOV-05,HR,2025-04-09,2025-06-08,2025-06-27
+F-025,Penetration test,High,TPR-01,Vendor Management,2025-04-10,2025-06-09,
+F-081,Control testing,Critical,PHY-01,Facilities,2025-04-16,2025-05-16,2025-05-12
+F-076,External audit (SOC 2),Low,GOV-07,GRC,2025-04-22,2025-08-20,2025-08-09
+F-043,Internal audit,High,IAM-07,IAM,2025-04-26,2025-06-25,
+F-065,External audit (SOC 2),Low,IAM-05,IAM,2025-04-27,2025-08-25,2025-09-16
+F-010,Internal audit,Medium,IAM-08,IAM,2025-05-07,2025-08-05,2025-07-28
+F-012,External audit (SOC 2),Medium,GOV-04,GRC,2025-05-12,2025-08-10,
+F-084,Control testing,Critical,IAM-02,IAM,2025-05-18,2025-06-17,2025-06-03
+F-031,Internal audit,Low,SEC-02,Security Operations,2025-05-19,2025-09-16,2025-09-30
+F-008,External audit (SOC 2),Low,TPR-03,Vendor Management,2025-05-20,2025-09-17,2025-10-17
+F-052,Penetration test,High,CHG-03,IT Operations,2025-05-31,2025-07-30,2025-08-25
+F-083,Regulatory review,High,OPS-03,Infrastructure,2025-06-04,2025-08-03,2025-07-07
+F-062,External audit (SOC 2),Medium,IAM-05,IAM,2025-06-10,2025-09-08,2025-08-17
+F-004,Regulatory review,Medium,IAM-04,IAM,2025-06-19,2025-09-17,2025-08-02
+F-082,Control testing,Low,IAM-02,IAM,2025-07-03,2025-10-31,2025-10-25
+F-061,Control testing,Medium,IAM-08,IAM,2025-07-09,2025-10-07,2025-10-16
+F-023,Control testing,Low,GOV-05,HR,2025-07-16,2025-11-13,2025-12-26
+F-075,Control testing,Medium,GOV-01,GRC,2025-07-22,2025-10-20,2025-11-26
+F-056,Control testing,Medium,IAM-02,IAM,2025-07-27,2025-10-25,2025-11-26
+F-067,Control testing,Medium,SEC-02,Security Operations,2025-07-29,2025-10-27,2025-09-05
+F-055,Penetration test,High,SEC-02,Security Operations,2025-08-06,2025-10-05,2025-09-04
+F-054,Internal audit,Medium,IAM-01,IAM,2025-08-10,2025-11-08,2025-11-25
+F-080,Internal audit,Medium,GOV-01,GRC,2025-08-10,2025-11-08,2025-11-24
+F-044,Control testing,High,IAM-07,IAM,2025-08-17,2025-10-16,2025-10-12
+F-033,External audit (SOC 2),High,IAM-02,IAM,2025-08-21,2025-10-20,2025-11-01
+F-039,External audit (SOC 2),Medium,OPS-04,Infrastructure,2025-08-29,2025-11-27,2025-11-21
+F-013,Internal audit,Critical,TPR-02,Vendor Management,2025-08-30,2025-09-29,
+F-026,External audit (SOC 2),Low,PHY-01,Facilities,2025-09-02,2025-12-31,
+F-068,Control testing,Low,IAM-01,IAM,2025-09-09,2026-01-07,2025-12-27
+F-034,Control testing,Low,IAM-01,IAM,2025-09-11,2026-01-09,
+F-079,External audit (SOC 2),High,IAM-05,IAM,2025-09-11,2025-11-10,
+F-046,Control testing,Medium,IAM-01,IAM,2025-09-24,2025-12-23,
+F-030,Internal audit,Medium,SEC-04,Security Operations,2025-09-28,2025-12-27,
+F-027,Internal audit,Medium,GOV-05,HR,2025-10-01,2025-12-30,
+F-069,Control testing,Low,IAM-02,IAM,2025-10-07,2026-02-04,
+F-040,Internal audit,Medium,CHG-02,IT Operations,2025-10-13,2026-01-11,
+F-058,External audit (SOC 2),High,TPR-03,Vendor Management,2025-10-14,2025-12-13,
+F-019,Internal audit,Medium,IAM-05,IAM,2025-10-23,2026-01-21,
+F-050,Control testing,Medium,OPS-03,Infrastructure,2025-10-23,2026-01-21,2025-12-30
+F-032,Internal audit,Medium,IAM-07,IAM,2025-10-26,2026-01-24,
+F-049,External audit (SOC 2),Critical,CHG-02,IT Operations,2025-11-01,2025-12-01,2025-11-22
+F-036,Internal audit,High,TPR-03,Vendor Management,2025-11-03,2026-01-02,
+F-042,Internal audit,Medium,IAM-07,IAM,2025-11-26,2026-02-24,
+F-024,External audit (SOC 2),Medium,OPS-04,Infrastructure,2025-11-29,2026-02-27,
+F-041,Control testing,Low,IAM-08,IAM,2025-12-02,2026-04-01,
+F-028,External audit (SOC 2),Medium,IAM-08,IAM,2025-12-04,2026-03-04,
+F-002,Control testing,Medium,RES-01,Infrastructure,2025-12-05,2026-03-05,
+F-037,External audit (SOC 2),Medium,SEC-05,Security Operations,2025-12-09,2026-03-09,
+F-086,Control testing,Medium,IAM-08,IAM,2025-12-14,2026-03-14,

@@ -1,0 +1,38 @@
+control_id,control_name,csf_function,csf_category,iso_reference,iso_theme,itgc_domain,soc2_criteria,control_type,nature,frequency,owner_team,key_control,csf_order
+IAM-01,New-user access approved before provisioning,Protect,PR.AA Identity & access,A.5.18 Access rights,Organizational,Access to programs & data,CC6.2,Preventive,Manual,Per event,IAM,Y,3
+IAM-02,Leaver access removed within 1 business day,Protect,PR.AA Identity & access,A.5.18 Access rights,Organizational,Access to programs & data,CC6.2,Preventive,Manual,Per event,IAM,Y,3
+IAM-03,Quarterly user access review completed,Protect,PR.AA Identity & access,A.5.18 Access rights,Organizational,Access to programs & data,CC6.3,Detective,Manual,Quarterly,IAM,Y,3
+IAM-04,Privileged access reviewed quarterly,Protect,PR.AA Identity & access,A.8.2 Privileged access rights,Technological,Access to programs & data,CC6.3,Detective,Manual,Quarterly,IAM,Y,3
+IAM-05,MFA enforced for remote and privileged access,Protect,PR.AA Identity & access,A.8.5 Secure authentication,Technological,Access to programs & data,CC6.1,Preventive,Automated,Continuous,IAM,Y,3
+IAM-06,Service accounts have an owner and expiry date,Protect,PR.AA Identity & access,A.5.16 Identity management,Organizational,Access to programs & data,CC6.2,Preventive,Manual,Quarterly,IAM,Y,3
+IAM-07,Segregation-of-duties conflicts blocked or approved,Protect,PR.AA Identity & access,A.5.3 Segregation of duties,Organizational,Access to programs & data,CC6.3,Preventive,Automated,Per event,IAM,Y,3
+IAM-08,Password policy enforced in directory,Protect,PR.AA Identity & access,A.5.17 Authentication information,Organizational,Access to programs & data,CC6.1,Preventive,Automated,Continuous,IAM,N,3
+CHG-01,Production changes approved by CAB,Protect,PR.PS Platform security,A.8.32 Change management,Technological,Program change,CC8.1,Preventive,Manual,Per event,IT Operations,Y,3
+CHG-02,Developers have no write access to production,Protect,PR.PS Platform security,A.8.31 Separation of environments,Technological,Program change,CC8.1,Preventive,Automated,Continuous,IT Operations,Y,3
+CHG-03,Emergency changes approved after the fact within 2 days,Protect,PR.PS Platform security,A.8.32 Change management,Technological,Program change,CC8.1,Corrective,Manual,Per event,IT Operations,Y,3
+CHG-04,User acceptance testing signed off before release,Protect,PR.PS Platform security,A.8.29 Security testing in development,Technological,Program change,CC8.1,Preventive,Manual,Per event,Application Development,N,3
+OPS-01,Backup jobs monitored and failures resolved,Protect,PR.DS Data security,A.8.13 Information backup,Technological,Computer operations,A1.2,Detective,Automated,Daily,IT Operations,Y,3
+OPS-02,Backup restore tested quarterly,Recover,RC.RP Recovery plan execution,A.8.13 Information backup,Technological,Computer operations,A1.3,Detective,Manual,Quarterly,IT Operations,Y,6
+OPS-03,Critical patches applied within 30 days,Protect,PR.PS Platform security,A.8.8 Technical vulnerabilities,Technological,Computer operations,CC7.1,Preventive,Manual,Monthly,Infrastructure,Y,3
+OPS-04,Secure configuration baselines applied to servers,Protect,PR.PS Platform security,A.8.9 Configuration management,Technological,Computer operations,CC7.1,Preventive,Automated,Monthly,Infrastructure,N,3
+OPS-05,Batch job failures reviewed daily,Detect,DE.CM Continuous monitoring,A.8.16 Monitoring activities,Technological,Computer operations,CC7.2,Detective,Manual,Daily,IT Operations,N,4
+SEC-01,Vulnerability scans run monthly and triaged,Identify,ID.RA Risk assessment,A.8.8 Technical vulnerabilities,Technological,Not ITGC,CC7.1,Detective,Automated,Monthly,Security Operations,Y,2
+SEC-02,Endpoint protection on all managed devices,Detect,DE.CM Continuous monitoring,A.8.7 Protection against malware,Technological,Not ITGC,CC6.8,Preventive,Automated,Continuous,Security Operations,N,4
+SEC-03,Security logs sent to SIEM and alerts triaged,Detect,DE.CM Continuous monitoring,A.8.15 Logging,Technological,Not ITGC,CC7.2,Detective,Automated,Continuous,Security Operations,Y,4
+SEC-04,Incidents triaged within SLA,Respond,RS.MA Incident management,A.5.26 Response to incidents,Organizational,Not ITGC,CC7.4,Corrective,Manual,Per event,Security Operations,Y,5
+SEC-05,Incident response plan tested annually,Respond,RS.MA Incident management,A.5.24 Incident management planning,Organizational,Not ITGC,CC7.4,Corrective,Manual,Annual,Security Operations,N,5
+SEC-06,Firewall rules reviewed semi-annually,Protect,PR.IR Infrastructure resilience,A.8.20 Network security,Technological,Not ITGC,CC6.6,Detective,Manual,Semi-annual,Infrastructure,N,3
+SEC-07,Databases encrypted at rest,Protect,PR.DS Data security,A.8.24 Use of cryptography,Technological,Not ITGC,CC6.1,Preventive,Automated,Continuous,Infrastructure,N,3
+SEC-08,Data loss prevention on outbound email,Protect,PR.DS Data security,A.8.12 Data leakage prevention,Technological,Not ITGC,CC6.7,Detective,Automated,Continuous,Security Operations,N,3
+GOV-01,Information security policy reviewed annually,Govern,GV.PO Policy,A.5.1 Policies for information security,Organizational,Not ITGC,CC5.3,Preventive,Manual,Annual,GRC,Y,1
+GOV-02,Enterprise risk assessment refreshed annually,Govern,GV.RM Risk management strategy,A.5.7 Threat intelligence,Organizational,Not ITGC,CC3.2,Detective,Manual,Annual,GRC,Y,1
+GOV-03,Security awareness training completed by all staff,Protect,PR.AT Awareness & training,"A.6.3 Awareness, education & training",People,Not ITGC,CC2.2,Preventive,Manual,Annual,GRC,Y,3
+GOV-04,Phishing simulations run quarterly,Protect,PR.AT Awareness & training,"A.6.3 Awareness, education & training",People,Not ITGC,CC2.2,Detective,Manual,Quarterly,GRC,N,3
+GOV-05,Background checks completed before start date,Govern,GV.RR Roles & responsibilities,A.6.1 Screening,People,Not ITGC,CC1.4,Preventive,Manual,Per event,HR,N,1
+GOV-06,Asset inventory reconciled quarterly,Identify,ID.AM Asset management,A.5.9 Inventory of assets,Organizational,Not ITGC,CC6.1,Detective,Manual,Quarterly,IT Operations,N,2
+GOV-07,Data classified and labelled,Identify,ID.AM Asset management,A.5.12 Classification of information,Organizational,Not ITGC,C1.1,Preventive,Manual,Annual,GRC,N,2
+TPR-01,Vendors risk-assessed before onboarding,Govern,GV.SC Supply chain risk,A.5.19 Supplier relationships,Organizational,Not ITGC,CC9.2,Preventive,Manual,Per event,Vendor Management,Y,1
+TPR-02,Critical vendors' SOC 2 reports reviewed annually,Govern,GV.SC Supply chain risk,A.5.22 Monitoring of supplier services,Organizational,Not ITGC,CC9.2,Detective,Manual,Annual,Vendor Management,Y,1
+TPR-03,Security clauses in vendor contracts,Govern,GV.SC Supply chain risk,A.5.20 Security in supplier agreements,Organizational,Not ITGC,CC9.2,Preventive,Manual,Per event,Vendor Management,N,1
+PHY-01,Data-centre badge access reviewed quarterly,Protect,PR.AA Identity & access,A.7.2 Physical entry,Physical,Not ITGC,CC6.4,Detective,Manual,Quarterly,Facilities,N,3
+RES-01,Disaster recovery test completed annually,Recover,RC.RP Recovery plan execution,A.5.30 ICT readiness for continuity,Organizational,Not ITGC,A1.3,Detective,Manual,Annual,Infrastructure,Y,6
